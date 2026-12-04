@@ -302,6 +302,11 @@
   .job-btn-mail{background:rgba(56,189,248,.12); color:var(--sky); border-color:rgba(56,189,248,.35);}
   .job-btn-link{background:rgba(245,166,35,.12); color:var(--gold); border-color:rgba(245,166,35,.35);}
   .job-contact-text{font-size:13px; font-weight:700; color:var(--text-3); direction:ltr;}
+  .job-renew{font-size:12px; font-weight:800; color:#1fd16b; background:rgba(31,209,107,.1); border:1px solid rgba(31,209,107,.3); border-radius:9px; padding:7px 14px;}
+  .job-bar{display:flex; gap:8px; margin-bottom:12px;} .job-bar .input{flex:1; min-width:0;}
+  .job-purge{font-size:12px; font-weight:800; color:var(--red); background:rgba(232,25,44,.1); border:1px solid rgba(232,25,44,.3); border-radius:12px; padding:0 14px; white-space:nowrap;}
+  .job-edit{font-size:12px; font-weight:800; color:var(--sky); background:rgba(80,160,255,.1); border:1px solid rgba(80,160,255,.3); border-radius:9px; padding:7px 14px; margin-inline-start:auto;}
+  .job-edit + .job-del{margin-inline-start:0;}
   .job-del{font-size:12px; font-weight:800; color:var(--red); background:rgba(232,25,44,.1); border:1px solid rgba(232,25,44,.3); border-radius:9px; padding:7px 14px; margin-inline-start:auto;}
   /* إحصائيات التطبيق */
   .as-chips{display:flex; gap:8px; margin-bottom:14px; overflow-x:auto; scrollbar-width:none;}
@@ -783,7 +788,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   var unsubCars = null, unsubPlatforms = null, unsubLog = null;
   var unsubMyAccount = null, unsubAdminAccounts = null, unsubGlobalChannels = null, unsubOverrides = null;
   var unsubMarketplace = null, marketplaceListenerStarted = false;
-  var unsubJobs = null, unsubPropertyJobs = null;
+  var unsubJobs = null, unsubPropertyJobs = null, jobsListenKey = { c:"", p:"" };
   var activeLogged = false;
   var unsubProperties = null, unsubPropertyPlatforms = null, unsubPropertyGlobalChannels = null, unsubPropertyOverrides = null;
   var unsubPropertyLog = null;
@@ -3110,6 +3115,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   state.asRange = 7; state.asVisits = []; state.asPayments = []; state.asLoaded = false; state.asLoading = false; state.asError = false; state.asForm = false; state.subsNew = [];
   var payDraft = { uid:"", amount:"", currency:"EGP", note:"" };
   var jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30 };
+  var jobEditId = null;
   state.mgmtFilter = "all";
   state.mgmtSort = "recent";
   state.mgmtSearchFocused = false;
@@ -4149,8 +4155,15 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   /* ---------------- المزيد + الوظائف ---------------- */
   function maybeStartJobsListening(){
     var isProp = state.domain === "property";
-    if(isProp ? unsubPropertyJobs : unsubJobs) return;
-    var unsub = onSnapshot(collection(db, isProp ? "propertyJobs" : "jobs"), function(snap){
+    var listenKey = state.isAdmin ? "*" : (state.myCountry || "egypt");
+    if(isProp ? unsubPropertyJobs : unsubJobs){
+      if(jobsListenKey[isProp ? "p" : "c"] === listenKey) return;
+      if(isProp){ unsubPropertyJobs(); unsubPropertyJobs = null; } else { unsubJobs(); unsubJobs = null; }
+    }
+    jobsListenKey[isProp ? "p" : "c"] = listenKey;
+    var jobsRef = collection(db, isProp ? "propertyJobs" : "jobs");
+    /* غير الأدمن بيقرأ وظايف دولته بس (أقل قراءات من Firebase) */
+    var unsub = onSnapshot(listenKey === "*" ? jobsRef : query(jobsRef, where("country", "==", listenKey)), function(snap){
       var myC = state.myCountry || "egypt";
       var list = snap.docs.map(function(d){
         var x = d.data();
@@ -4221,6 +4234,8 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       btns += '<a class="job-btn job-btn-link" href="' + esc(jLink) + '" target="_blank" rel="noopener noreferrer">' + ICONS.link + ' ' + esc(t("jobs_btn_link")) + '</a>';
     }
     var contactHtml = btns ? '<div class="job-btns">' + btns + '</div>' : (j.contact && digits.length < 7 && !normalizeUrl(j.contact) ? '<span class="job-contact-text">' + esc(j.contact) + '</span>' : '');
+    var editHtml = (isMine || state.isAdmin) ? '<button class="job-edit" data-action="job-edit" data-id="' + esc(j.id) + '">' + esc(asT("تعديل", "Edit")) + '</button>' : '';
+    var renewHtml = ((isMine || state.isAdmin) && jobIsExpired(j)) ? '<button class="job-renew" data-action="job-renew" data-id="' + esc(j.id) + '">' + esc(asT("تجديد 30 يوم", "Renew 30 days")) + '</button>' : '';
     var delHtml = (isMine || state.isAdmin) ? '<button class="job-del" data-action="job-delete" data-id="' + esc(j.id) + '">' + esc(t("jobs_delete")) + '</button>' : '';
     var open = !!state.jobsOpen[j.id];
     return '<div class="job-card' + (open ? ' open' : '') + (jobIsExpired(j) ? ' expired' : '') + '">' +
@@ -4234,41 +4249,58 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       '</div>' +
       '<div class="job-more">' +
         '<p class="job-desc">' + esc(j.desc) + '</p>' +
-        ((contactHtml || delHtml) ? '<div class="job-actions">' + contactHtml + delHtml + '</div>' : '') +
+        ((contactHtml || delHtml) ? '<div class="job-actions">' + contactHtml + renewHtml + editHtml + delHtml + '</div>' : '') +
       '</div>' +
       '<button class="job-toggle" data-action="job-toggle" data-id="' + esc(j.id) + '"><span class="jt-more">' + esc(t("jobs_read_more")) + ' ▾</span><span class="jt-less">' + esc(t("jobs_show_less")) + ' ▴</span></button>' +
     '</div>';
   }
 
   function jobFormHtml(){
-    return '<div class="card job-form">' +
+    return '<div class="card job-form" id="job-form">' +
       '<div class="field"><label>' + esc(t("jobs_f_title")) + '</label><input class="input" id="job-title" maxlength="80" placeholder="' + esc(t("jobs_f_title_ph")) + '" value="' + esc(jobDraft.title) + '" /></div>' +
       '<div class="field"><label>' + esc(t("jobs_f_desc")) + '</label><textarea class="input" id="job-desc" rows="5" maxlength="700" placeholder="' + esc(t("jobs_f_desc_ph")) + '">' + esc(jobDraft.desc) + '</textarea></div>' +
       '<div class="field"><label>' + esc(t("jobs_f_wa")) + '</label><input class="input" id="job-contact" dir="ltr" style="text-align:left" maxlength="20" inputmode="tel" value="' + esc(jobDraft.contact) + '" /></div>' +
       '<div class="field"><label>' + esc(t("jobs_f_email")) + '</label><input class="input" id="job-email" type="email" dir="ltr" style="text-align:left" maxlength="100" inputmode="email" autocapitalize="off" value="' + esc(jobDraft.email) + '" /></div>' +
       '<div class="field"><label>' + esc(t("jobs_f_link")) + '</label><input class="input" id="job-link" type="url" dir="ltr" style="text-align:left" maxlength="300" inputmode="url" autocapitalize="off" placeholder="https://" value="' + esc(jobDraft.link) + '" /></div>' +
       '<div class="field"><label>' + esc(asT("مدة الإعلان", "Listing duration")) + '</label><select class="input" id="job-days">' +
-        [7,15,30,60].map(function(n){ return '<option value="' + n + '"' + (Number(jobDraft.days) === n ? ' selected' : '') + '>' + esc(asT(n + " يوم", n + " days")) + '</option>'; }).join("") +
+        (jobEditId ? '<option value="0"' + (Number(jobDraft.days) === 0 ? ' selected' : '') + '>' + esc(asT("بدون تغيير", "Keep current")) + '</option>' : '') + [7,15,30,60].map(function(n){ return '<option value="' + n + '"' + (Number(jobDraft.days) === n ? ' selected' : '') + '>' + esc(asT(n + " يوم", n + " days")) + '</option>'; }).join("") +
       '</select></div>' +
-      '<div class="job-form-actions"><button class="submit-btn" data-action="job-submit">' + esc(t("jobs_publish")) + '</button>' +
+      '<div class="job-form-actions"><button class="submit-btn" data-action="job-submit">' + esc(jobEditId ? asT("حفظ التعديل", "Save changes") : t("jobs_publish")) + '</button>' +
       '<button class="job-cancel" data-action="job-cancel">' + esc(t("jobs_cancel")) + '</button></div>' +
     '</div>';
   }
 
+  var jobSearch = "";
+  function jobMatchesSearch(j){
+    var q = jobSearch.trim().toLowerCase();
+    if(!q) return true;
+    return (j.title + " " + j.desc + " " + j.ownerName).toLowerCase().indexOf(q) > -1;
+  }
+  function jobsListHtml(){
+    var isProp = state.domain === "property";
+    var loaded = isProp ? state.propertyJobsLoaded : state.jobsLoaded;
+    var list = jobsList().filter(jobMatchesSearch);
+    var iconBox = '<div class="box">' + ICONS.briefcase.replace('viewBox','style="width:24px;height:24px;color:#6c6c74" viewBox') + '</div>';
+    if(!loaded) return '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(t("jobs_loading")) + '</p></div>';
+    if(list.length === 0){
+      if(jobSearch.trim()) return '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(asT("لا نتائج للبحث", "No results")) + '</p></div>';
+      return '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(t("jobs_empty_title")) + '</p><p class="t2">' + esc(t("jobs_empty_sub")) + '</p></div>';
+    }
+    return list.map(jobItemHtml).join("");
+  }
   function screenJobs(){
     var isProp = state.domain === "property";
     var list = jobsList();
-    var loaded = isProp ? state.propertyJobsLoaded : state.jobsLoaded;
     var title = t(isProp ? "more_jobs_prop" : "more_jobs_car");
-    var iconBox = '<div class="box">' + ICONS.briefcase.replace('viewBox','style="width:24px;height:24px;color:#6c6c74" viewBox') + '</div>';
     var body = state.showJobForm ? jobFormHtml() : '<button class="job-add-btn" data-action="job-show-form">' + ICONS.briefcase + ' ' + esc(t("jobs_add_btn")) + '</button>';
-    if(!loaded){
-      body += '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(t("jobs_loading")) + '</p></div>';
-    } else if(list.length === 0){
-      body += '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(t("jobs_empty_title")) + '</p><p class="t2">' + esc(t("jobs_empty_sub")) + '</p></div>';
-    } else {
-      body += list.map(jobItemHtml).join("");
+    var expiredCount = state.isAdmin ? list.filter(jobIsExpired).length : 0;
+    if(list.length > 4 || expiredCount){
+      body += '<div class="job-bar">' +
+        (list.length > 4 ? '<input class="input" id="job-search" placeholder="' + esc(asT("ابحث في الوظائف...", "Search jobs...")) + '" value="' + esc(jobSearch) + '" />' : '') +
+        (expiredCount ? '<button class="job-purge" data-action="jobs-purge-expired">' + esc(asT("حذف المنتهية (" + expiredCount + ")", "Delete expired (" + expiredCount + ")")) + '</button>' : '') +
+      '</div>';
     }
+    body += '<div id="jobs-list">' + jobsListHtml() + '</div>';
     return topbar(title, list.length + t("jobs_sub_suffix")) + '<div class="content">' + body + '</div>';
   }
 
@@ -5070,6 +5102,14 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       if(pc) pc.onchange = function(e){ payDraft.currency = e.target.value; };
       if(pn) pn.oninput = function(e){ payDraft.note = e.target.value; };
     }
+    if(state.tab === "jobs"){
+      var jsEl = document.getElementById("job-search");
+      if(jsEl) jsEl.oninput = function(e){
+        jobSearch = e.target.value;
+        var box = document.getElementById("jobs-list");
+        if(box) box.innerHTML = jobsListHtml();
+      };
+    }
     if(state.tab === "jobs" && state.showJobForm){
       var jtEl = document.getElementById("job-title"), jdEl = document.getElementById("job-desc"), jcEl = document.getElementById("job-contact");
       if(jtEl) jtEl.oninput = function(e){ jobDraft.title = e.target.value; };
@@ -5079,7 +5119,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       if(jeEl) jeEl.oninput = function(e){ jobDraft.email = e.target.value; };
       if(jlEl) jlEl.oninput = function(e){ jobDraft.link = e.target.value; };
       var jdaysEl = document.getElementById("job-days");
-      if(jdaysEl) jdaysEl.onchange = function(e){ jobDraft.days = Number(e.target.value) || 30; };
+      if(jdaysEl) jdaysEl.onchange = function(e){ var dv = Number(e.target.value); jobDraft.days = isNaN(dv) ? 30 : dv; };
     }
 
     if(state.tab === "marketplace"){
@@ -5644,11 +5684,37 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         .catch(function(err){ console.error("plans save error:", err); showToast(asT("فشل الحفظ — تأكد من تحديث القواعد", "Save failed — check the Firebase rules")); });
     } else if(action === "open-assistant"){
       faqOpen();
+    } else if(action === "job-renew"){
+      var rnId = el.getAttribute("data-id");
+      updateDoc(doc(db, state.domain === "property" ? "propertyJobs" : "jobs", rnId), { expiresAt: Date.now() + 30 * 86400000, updatedAt: Date.now() }).then(function(){
+        showToast(asT("تم تجديد الوظيفة 30 يوم", "Job renewed for 30 days"));
+      }).catch(function(err){ console.error("job-renew error:", err); showToast(t("jobs_failed")); });
+    } else if(action === "jobs-purge-expired"){
+      if(!state.isAdmin) return;
+      var exList = jobsList().filter(jobIsExpired);
+      if(!exList.length) return;
+      if(!window.confirm(asT("حذف " + exList.length + " وظيفة منتهية نهائيًا؟", "Permanently delete " + exList.length + " expired jobs?"))) return;
+      var exColl = state.domain === "property" ? "propertyJobs" : "jobs";
+      Promise.all(exList.map(function(x){ return deleteDoc(doc(db, exColl, x.id)); })).then(function(){
+        showToast(asT("تم حذف الوظائف المنتهية", "Expired jobs deleted"));
+      }).catch(function(err){ console.error("purge error:", err); showToast(t("jobs_failed")); });
+    } else if(action === "job-edit"){
+      var ejId = el.getAttribute("data-id");
+      var ejJob = jobsList().filter(function(x){ return x.id === ejId; })[0];
+      if(!ejJob) return;
+      jobEditId = ejId;
+      jobDraft = { title:ejJob.title, desc:ejJob.desc, contact:ejJob.contact, email:ejJob.email, link:ejJob.link, days:0 };
+      state.showJobForm = true;
+      render();
+      setTimeout(function(){ var f = document.getElementById("job-form"); if(f && f.scrollIntoView) f.scrollIntoView({block:"start"}); }, 30);
     } else if(action === "job-show-form"){
+      jobEditId = null;
+      jobDraft.days = 30;
       if(!jobDraft.contact) jobDraft.contact = state.myPhone || "";
       state.showJobForm = true;
       render();
     } else if(action === "job-cancel"){
+      jobEditId = null;
       state.showJobForm = false;
       jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30 };
       render();
@@ -5660,6 +5726,22 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var jLinkV = jLinkRaw ? normalizeUrl(jLinkRaw) : "";
       if(jLinkRaw && !jLinkV){ showToast(t("jobs_bad_link")); return; }
       var jProp = state.domain === "property";
+      if(jobEditId){
+        var upd = { title: jTitle, desc: jDesc, contact: jContact, email: jEmailV, link: jLinkV, updatedAt: Date.now() };
+        var upDays = Number(jobDraft.days);
+        if([7,15,30,60].indexOf(upDays) > -1) upd.expiresAt = Date.now() + upDays * 86400000;
+        updateDoc(doc(db, jProp ? "propertyJobs" : "jobs", jobEditId), upd).then(function(){
+          showToast(asT("تم حفظ التعديل", "Changes saved"));
+        }).catch(function(err){
+          console.error("job-edit error:", err);
+          showToast(asT("فشل الحفظ — تأكد من تحديث القواعد", "Save failed — check the Firebase rules"));
+        });
+        jobEditId = null;
+        state.showJobForm = false;
+        jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30 };
+        render();
+        return;
+      }
       var jName = ((state.myProfile.firstName || "") + " " + (state.myProfile.lastName || "")).trim() || (currentUser && currentUser.displayName) || "";
       addDoc(collection(db, jProp ? "propertyJobs" : "jobs"), {
         ownerId: currentUser.uid, ownerName: jName, title: jTitle, desc: jDesc, contact: jContact, email: jEmailV, link: jLinkV,
@@ -6507,7 +6589,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         subUpdate.welcomeMsgSent = false;
       }
       updateDoc(doc(db, "accounts", subAccId), subUpdate).then(function(){
-        showToast(subNext === "active" ? "تم تفعيل الاشتراك" : "تم إيقاف الاشتراك");
+        showToast(subNext === "active" ? asT("تم تفعيل الاشتراك", "Subscription activated") : asT("تم إيقاف الاشتراك", "Subscription deactivated"));
       }).catch(function(err){
         console.error("toggle-subscription error:", err);
         showToast(state.lang==="en" ? "Update failed — check Firestore Rules permissions" : "فشل التحديث — تحقق من صلاحيات Firestore Rules");
@@ -6644,7 +6726,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var bcAll = bcRecipients(bcDraft.audience);
       if(!bcAll.length){ showToast(state.lang==="en" ? "No emails in this category" : "مفيش إيميلات في الفئة دي"); return; }
       copyText(bcAll.join(", ")).then(function(ok){
-        showToast(ok ? "تم نسخ " + bcAll.length + " إيميل" : "تعذّر النسخ — جرّب من متصفح تاني");
+        showToast(ok ? asT("تم نسخ " + bcAll.length + " إيميل", "Copied " + bcAll.length + " emails") : asT("تعذّر النسخ — جرّب من متصفح تاني", "Copy failed — try another browser"));
       });
     } else if(action === "bc-copy-body"){
       if(!state.isAdmin) return;
@@ -6652,7 +6734,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var bcText = (bcDraft.subject.trim() ? bcDraft.subject.trim() + "\n\n" : "") + bcDraft.body.trim();
       if(!bcText){ showToast(state.lang==="en" ? "Write the message first" : "اكتب الرسالة الأول"); return; }
       copyText(bcText).then(function(ok){
-        showToast(ok ? "تم نسخ الرسالة" : "تعذّر النسخ — جرّب من متصفح تاني");
+        showToast(ok ? asT("تم نسخ الرسالة", "Message copied") : asT("تعذّر النسخ — جرّب من متصفح تاني", "Copy failed — try another browser"));
       });
     } else if(action === "bc-open-batch"){
       if(!state.isAdmin) return;
