@@ -69,7 +69,7 @@
 
   /* cards */
   .card{background:var(--ink-850); border:1px solid var(--ink-700); border-radius:16px; box-shadow:0 1px 0 0 rgba(255,255,255,.04) inset, 0 8px 24px -12px rgba(0,0,0,.6); overflow:hidden;}
-  .slot{margin-bottom:12px; animation:rise .28s ease-out;}
+  .slot{margin-bottom:12px;}
   .slot-bar{height:4px; width:100%;}
   .slot-body{padding:16px;}
   .slot-head{display:flex; align-items:center; gap:10px;}
@@ -470,7 +470,7 @@
   .mgmt-filters{display:flex; gap:8px; margin-top:10px;}
   .chip{border-radius:999px; border:1px solid var(--ink-600); background:var(--ink-800); padding:7px 14px; font-size:13.5px; font-weight:700; color:var(--text-4); transition:all .15s;}
   .chip.active{background:var(--red); border-color:var(--red); color:#fff;}
-  .mgmt-item{margin-bottom:12px; animation:rise .25s ease-out;}
+  .mgmt-item{margin-bottom:12px;}
   .mgmt-item-body{padding:16px;}
   .mgmt-item-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
   .mgmt-name{font-size:17px; font-weight:800; color:#fff; line-height:1.35; min-width:0; flex:1; overflow-wrap:break-word; word-break:break-word; white-space:normal;}
@@ -865,6 +865,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     propertyMarketplaceCars: [], propertyMarketplaceLoaded: false,
     lang: (localStorage.getItem("lam7_lang") || "ar"),
     domain: (localStorage.getItem("lam7_domain") || "car"),
+    propertyEnabled: true,
     myCountry: "",
     isBrandNewAccount: false,
     showCountryPicker: false,
@@ -2200,7 +2201,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         '<div class="field"><label>' + esc(t("profile_phone")) + ' <span class="pf-req">*</span></label><input class="input" type="tel" id="pf-phone" inputmode="tel" dir="ltr" style="text-align:left" placeholder="01XXXXXXXXX" value="' + esc(profileDraft.phone) + '" /></div>' +
         '<p class="pm-sub" style="margin:0 0 8px"><span class="pf-req">*</span> ' + esc(t("onb_role_hint")) + '</p>' +
         profileRoleField("car") +
-        profileRoleField("property") +
+        (propOn() ? profileRoleField("property") : "") +
         '<p class="pm-sub" style="margin:6px 0 8px">' + esc(t("onb_optional_hint")) + '</p>' +
         '<div class="field"><label>' + esc(t("profile_link_label")) + ' <span class="pf-opt">(' + esc(t("onb_optional")) + ')</span></label><input class="input" id="pf-profile-link" dir="ltr" style="text-align:left" placeholder="' + esc(t("profile_link_placeholder")) + '" value="' + esc(profileDraft.profileLink) + '" />' +
           '<p style="font-size:11px;color:var(--text-5);margin:4px 0 0;line-height:1.6">' + esc(t("profile_link_hint_combined")) + '</p></div>' +
@@ -2284,6 +2285,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       state.myCountry = ""; state.isBrandNewAccount = false; state.showCountryPicker = false;
       state.onboardingChecked = false; state.profileOnboarding = false; accountCreating = false;
       if(unsubPlans){ unsubPlans(); unsubPlans = null; }
+      if(unsubFeatures){ unsubFeatures(); unsubFeatures = null; }
       dataListenersStarted = false;
       stopListening();
       state.cars = []; state.platforms = []; state.log = [];
@@ -2814,7 +2816,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
             '<p class="account-menu-email">' + esc(currentUser.email || "") + '</p>' +
             (state.myCountry ? '<p class="account-menu-email">' + esc(countryLabel(state.myCountry)) + '</p>' : '') +
             '<button class="account-menu-signout" data-action="open-profile" style="background:var(--ink-700);margin-bottom:6px">👤 ' + esc(t("my_profile")) + '</button>' +
-            '<button class="account-menu-signout" data-action="toggle-domain" style="background:var(--ink-700);margin-bottom:6px">' + (state.domain==="property" ? '🚘 ' + esc(t("switch_to_cars")) : '🏠 ' + esc(t("switch_to_properties"))) + '</button>' +
+            (propOn() ? '<button class="account-menu-signout" data-action="toggle-domain" style="background:var(--ink-700);margin-bottom:6px">' + (state.domain==="property" ? '🚘 ' + esc(t("switch_to_cars")) : '🏠 ' + esc(t("switch_to_properties"))) + '</button>' : '') +
             '<button class="account-menu-signout" data-action="toggle-lang" style="background:var(--ink-700);margin-bottom:6px">' + esc(t("lang_toggle")) + '</button>' +
             '<button class="account-menu-signout" data-action="sign-out">' + esc(t("sign_out")) + '</button>' +
           '</div>' : ''
@@ -3725,7 +3727,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var listHtml = state.propertyPlatforms.length === 0
       ? '<p style="text-align:center;color:#8a8a92;font-size:13px;padding:20px 0">' + esc(t("prop_chan_no_channels")) + '</p>'
       : '<div class="chan-list">' + pinnedFirst(state.propertyPlatforms).map(propChanItem).join("") + '</div>';
-    return globalSection + privHeader + chanFold('chan', 'chan_add_private_title', addCard) + listHtml;
+    return globalSection + privHeader + chanFold('propchan', 'prop_chan_add_title', addCard) + listHtml;
   }
 
   function screenManageProperties(){
@@ -4111,7 +4113,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
 
     var privateSection =
       '<p class="section-label" style="font-size:13px;font-weight:800;color:var(--sky);margin:18px 0 10px;display:flex;align-items:center;gap:6px">' + ICONS.lock.replace('viewBox','style="width:12px;height:12px" viewBox') + ' ' + esc(t("chan_my_channels")) + '</p>' +
-      chanFold('propchan', 'prop_chan_add_title', addCard) + listHtml;
+      chanFold('chan', 'chan_add_private_title', addCard) + listHtml;
 
     return topbar(t("topbar_channels_title"), t("topbar_channels_sub")) + '<div class="content">' + globalSection + privateSection + '</div>';
   }
@@ -4193,6 +4195,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     if(state.isAdmin) items.push(tile("subscriptions", ICONS.crown, t("tab_subscriptions"), t("more_subs_desc"), "", pend));
     if(state.isAdmin) items.push(tile("plans", ICONS.tag, asT("الباقات والأسعار", "Plans & pricing"), asT("عدّل الأسماء والمدد والأسعار", "Edit names, durations and prices"), "", 0));
     else items.push(tile("mysub", ICONS.crown, asT("اشتراكي والباقات", "My plan & packages"), asT("تابع اشتراكك واختر باقة", "Track your plan and pick a package"), "", 0));
+    if(state.isAdmin) items.push(tile("features", ICONS.pin, asT("قسم العقارات", "Properties section"), propOn() ? asT("مفعّل — اضغط للإيقاف", "On — tap to turn off") : asT("متوقف — اضغط للتفعيل", "Off — tap to turn on"), "", 0).replace('data-action="switch-tab" data-value="features"', 'data-action="toggle-property-enabled"'));
     items.push(tile("assistant", ICONS.chat, t("more_assistant"), t("more_assistant_desc"), "", 0).replace('data-action="switch-tab"', 'data-action="open-assistant"'));
     if(items.length % 2 === 1) items[items.length - 1] = items[items.length - 1].replace('class="more-tile ', 'class="more-tile more-wide ');
     var html = tile("jobs", ICONS.briefcase, t(isProp ? "more_jobs_prop" : "more_jobs_car"), t("more_jobs_desc"), "more-hero", 0) +
@@ -6452,7 +6455,15 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     } else if(action === "toggle-lang"){
       state.showAccountMenu = false;
       setLang(state.lang === "en" ? "ar" : "en");
+    } else if(action === "toggle-property-enabled"){
+      if(!state.isAdmin) return;
+      var nextPropOn = !propOn();
+      if(!window.confirm(nextPropOn ? asT("تفعيل قسم العقارات لكل المستخدمين؟", "Enable the Properties section for all users?") : asT("إيقاف قسم العقارات؟ هيختفي عن كل المستخدمين (البيانات بتفضل محفوظة).", "Turn off the Properties section? It will be hidden for everyone (data stays saved)."))) return;
+      setDoc(doc(db, "appSettings", "features"), { propertyEnabled: nextPropOn, updatedAt: Date.now() }, { merge: true })
+        .then(function(){ showToast(nextPropOn ? asT("تم تفعيل العقارات", "Properties enabled") : asT("تم إيقاف العقارات", "Properties turned off")); })
+        .catch(function(err){ console.error("features save error:", err); showToast(t("jobs_failed")); });
     } else if(action === "toggle-domain"){
+      if(!propOn()) return;
       setDomain(state.domain === "property" ? "car" : "property");
     } else if(action === "open-profile"){
       state.showAccountMenu = false;
@@ -7242,11 +7253,17 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   ];
   state.plans = DEFAULT_PLANS.map(function(p){ return Object.assign({}, p); });
   state.adminWa = "";
-  var unsubPlans = null;
+  var unsubPlans = null, unsubFeatures = null;
+  function propOn(){ return state.propertyEnabled !== false; }
   var plansDraft = { plans: [], wa: "" };
 
   function startPlansListening(){
     if(unsubPlans) return;
+    unsubFeatures = onSnapshot(doc(db, "appSettings", "features"), function(snap){
+      var fd = snap.data();
+      state.propertyEnabled = !(fd && fd.propertyEnabled === false);
+      if(!propOn() && state.domain === "property") setDomain("car"); else render();
+    }, function(err){ console.error("features watch error:", err); });
     unsubPlans = onSnapshot(doc(db, "appSettings", "plans"), function(snap){
       var d = snap.data();
       if(d && Array.isArray(d.plans) && d.plans.length){
