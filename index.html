@@ -302,6 +302,16 @@
   .job-btn-mail{background:rgba(56,189,248,.12); color:var(--sky); border-color:rgba(56,189,248,.35);}
   .job-btn-link{background:rgba(245,166,35,.12); color:var(--gold); border-color:rgba(245,166,35,.35);}
   .job-contact-text{font-size:13px; font-weight:700; color:var(--text-3); direction:ltr;}
+  .job-share{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--text-3); background:var(--ink-800); border:1px solid var(--ink-600); border-radius:9px; padding:7px 12px;}
+  .job-share svg{width:13px; height:13px;}
+  .job-cats{display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; margin-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .job-cats::-webkit-scrollbar{display:none;}
+  .job-cat-chip{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--text-3); background:var(--ink-850); border:1px solid var(--ink-700); border-radius:999px; padding:7px 14px; white-space:nowrap;}
+  .job-cat-chip.active{color:#fff; background:var(--red); border-color:var(--red);}
+  .job-cat-tag{color:var(--gold);}
+  .job-cat-list{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+  .job-cat-item{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--text-2); background:var(--ink-800); border:1px solid var(--ink-600); border-radius:999px; padding:5px 6px 5px 12px;}
+  .job-cat-item button{width:20px; height:20px; border-radius:999px; background:var(--ink-700); color:var(--text-3); font-size:11px; line-height:1;}
   .job-renew{font-size:12px; font-weight:800; color:#1fd16b; background:rgba(31,209,107,.1); border:1px solid rgba(31,209,107,.3); border-radius:9px; padding:7px 14px;}
   .job-bar{display:flex; gap:8px; margin-bottom:12px;} .job-bar .input{flex:1; min-width:0;}
   .job-purge{font-size:12px; font-weight:800; color:var(--red); background:rgba(232,25,44,.1); border:1px solid rgba(232,25,44,.3); border-radius:12px; padding:0 14px; white-space:nowrap;}
@@ -912,6 +922,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       hl_most_published_title: "أكثر سيارة تم نشرها", hl_stale_title: "لم تُنشر منذ أطول مدة",
       times_word: "مرات", time_word: "مرة", published_word: "نُشرت",
       prio_high: "عالية", prio_medium: "متوسطة", prio_low: "منخفضة",
+      jobs_manage_cats: "إدارة تصنيفات الوظائف",
       add_car_close: "إغلاق نموذج الإضافة", add_car_new: "إضافة سيارة جديدة",
       empty_no_cars_title: "لا توجد سيارات بعد", empty_no_cars_sub: 'اضغط "إضافة سيارة جديدة" بالأعلى',
       search_car_placeholder: "ابحث عن سيارة...",
@@ -1136,6 +1147,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       hl_most_published_title: "Most published car", hl_stale_title: "Not published for the longest time",
       times_word: "times", time_word: "time", published_word: "Published",
       prio_high: "High", prio_medium: "Medium", prio_low: "Low",
+      jobs_manage_cats: "Manage job categories",
       add_car_close: "Close form", add_car_new: "Add new car",
       empty_no_cars_title: "No cars yet", empty_no_cars_sub: 'Tap "Add new car" above',
       search_car_placeholder: "Search for a car...",
@@ -1896,6 +1908,19 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   }
 
   var dataListenersStarted = false;
+  /* رابط وظيفة مباشر: ?job=ID&d=c|p — بنحفظه لحد ما المستخدم يدخل وبياناته تجهز */
+  (function(){
+    try{
+      var up = new URLSearchParams(location.search);
+      var jid = up.get("job");
+      if(jid){
+        localStorage.setItem("lam7_pending_job", JSON.stringify({ id: jid, d: up.get("d") === "p" ? "p" : "c" }));
+        up.delete("job"); up.delete("d");
+        var qs = up.toString();
+        history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+      }
+    }catch(e){}
+  })();
 
   function maybeStartAppDataListeners(userId){
     if(dataListenersStarted) return;
@@ -1906,6 +1931,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     startOverridesListening();
     startPropertyGlobalChannelsListening();
     startPropertyOverridesListening();
+    tryOpenPendingJob();
   }
 
   function startAccountWatch(userId, isAdmin){
@@ -2286,6 +2312,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       state.onboardingChecked = false; state.profileOnboarding = false; accountCreating = false;
       if(unsubPlans){ unsubPlans(); unsubPlans = null; }
       if(unsubFeatures){ unsubFeatures(); unsubFeatures = null; }
+      if(unsubJobCats){ unsubJobCats(); unsubJobCats = null; }
       dataListenersStarted = false;
       stopListening();
       state.cars = []; state.platforms = []; state.log = [];
@@ -3116,7 +3143,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   state.chanFold = {};
   state.asRange = 7; state.asVisits = []; state.asPayments = []; state.asLoaded = false; state.asLoading = false; state.asError = false; state.asForm = false; state.subsNew = [];
   var payDraft = { uid:"", amount:"", currency:"EGP", note:"" };
-  var jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30 };
+  var jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30, category:"other" };
   var jobEditId = null;
   state.mgmtFilter = "all";
   state.mgmtSort = "recent";
@@ -4169,7 +4196,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var myC = state.myCountry || "egypt";
       var list = snap.docs.map(function(d){
         var x = d.data();
-        return { id:d.id, ownerId:x.ownerId||"", ownerName:x.ownerName||"", title:x.title||"", desc:x.desc||"", contact:x.contact||"", email:x.email||"", link:x.link||"", role:x.role||"", country:x.country||"egypt", createdAt:x.createdAt||0, expiresAt:x.expiresAt||0 };
+        return { id:d.id, ownerId:x.ownerId||"", ownerName:x.ownerName||"", title:x.title||"", desc:x.desc||"", contact:x.contact||"", email:x.email||"", link:x.link||"", role:x.role||"", country:x.country||"egypt", createdAt:x.createdAt||0, expiresAt:x.expiresAt||0, category:x.category||"" };
       }).filter(function(j){ return state.isAdmin || j.country === myC; })
         .sort(function(a,b){ return b.createdAt - a.createdAt; });
       if(isProp){ state.propertyJobs = list; state.propertyJobsLoaded = true; } else { state.jobs = list; state.jobsLoaded = true; }
@@ -4203,9 +4230,98 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     return topbar(t("more_title"), t("more_sub")) + '<div class="content">' + html + '</div>';
   }
 
+  /* ---------- تصنيفات الوظائف (الأدمن بيعدّلها) ---------- */
+  var JOB_CATS_DEFAULT = {
+    car: [
+      { id:"marketing", ar:"تسويق", en:"Marketing" },
+      { id:"sales", ar:"مبيعات", en:"Sales" },
+      { id:"social", ar:"مودريتور سوشيال ميديا", en:"Social media moderator" },
+      { id:"carvideo", ar:"مونتاج سيارات", en:"Car video editing" },
+      { id:"carphoto", ar:"تصوير سيارات", en:"Car photography" },
+      { id:"other", ar:"أخرى", en:"Other" }
+    ],
+    property: [
+      { id:"marketing", ar:"تسويق", en:"Marketing" },
+      { id:"sales", ar:"مبيعات", en:"Sales" },
+      { id:"social", ar:"مودريتور سوشيال ميديا", en:"Social media moderator" },
+      { id:"propvideo", ar:"مونتاج عقارات", en:"Property video editing" },
+      { id:"propphoto", ar:"تصوير عقارات", en:"Property photography" },
+      { id:"other", ar:"أخرى", en:"Other" }
+    ]
+  };
+  var jobCatsRemote = { car:null, property:null };
+  var jobCat = "all";
+  var linkedJobs = {};
+  function jobCategories(){
+    var d = state.domain === "property" ? "property" : "car";
+    var r = jobCatsRemote[d];
+    return (r && r.length) ? r : JOB_CATS_DEFAULT[d];
+  }
+  function jobCatLabel(id){
+    var c = jobCategories().filter(function(x){ return x.id === id; })[0];
+    return c ? (state.lang === "en" ? (c.en || c.ar) : c.ar) : "";
+  }
+  function jobCatChipsHtml(){
+    var cats = jobCategories();
+    function chip(id, label){
+      return '<button class="job-cat-chip' + (jobCat === id ? ' active' : '') + '" data-action="job-cat" data-value="' + esc(id) + '">' + esc(label) + '</button>';
+    }
+    return '<div class="job-cats">' + chip("all", asT("الكل", "All")) + cats.map(function(c){ return chip(c.id, state.lang === "en" ? (c.en || c.ar) : c.ar); }).join("") + '</div>';
+  }
+  function jobCatManageHtml(){
+    var cats = jobCategories();
+    return '<div class="chan-add-card"><p>' + esc(t("jobs_manage_cats")) + '</p>' +
+      '<div class="job-cat-list">' + cats.map(function(c){
+        return '<span class="job-cat-item">' + esc(c.ar) + ' / ' + esc(c.en || c.ar) + '<button data-action="job-cat-del" data-id="' + esc(c.id) + '" aria-label="delete">✕</button></span>';
+      }).join("") + '</div>' +
+      '<div class="chan-add-row"><input class="input" id="job-cat-ar" maxlength="40" placeholder="' + esc(asT("اسم التصنيف بالعربي", "Category name (Arabic)")) + '" />' +
+      '<input class="input" id="job-cat-en" maxlength="40" dir="ltr" style="text-align:left" placeholder="' + esc(asT("اسم التصنيف بالإنجليزي", "Category name (English)")) + '" /></div>' +
+      '<button class="submit-btn" style="margin-top:10px" data-action="job-cat-add">' + esc(asT("إضافة تصنيف", "Add category")) + '</button></div>';
+  }
+  function saveJobCats(list){
+    var dom = state.domain === "property" ? "property" : "car";
+    var patch = {}; patch[dom] = list; patch.updatedAt = Date.now();
+    return setDoc(doc(db, "appSettings", "jobCategories"), patch, { merge: true });
+  }
+  function jobShareUrl(j){
+    return location.origin + location.pathname + "?job=" + encodeURIComponent(j.id) + "&d=" + (state.domain === "property" ? "p" : "c");
+  }
+  function jobFromData(id, x){
+    return { id:id, ownerId:x.ownerId||"", ownerName:x.ownerName||"", title:x.title||"", desc:x.desc||"", contact:x.contact||"", email:x.email||"", link:x.link||"", role:x.role||"", country:x.country||"egypt", createdAt:x.createdAt||0, expiresAt:x.expiresAt||0, category:x.category||"" };
+  }
+  function tryOpenPendingJob(){
+    var raw = null;
+    try{ raw = localStorage.getItem("lam7_pending_job"); }catch(e){}
+    if(!raw) return;
+    try{ localStorage.removeItem("lam7_pending_job"); }catch(e){}
+    var pj; try{ pj = JSON.parse(raw); }catch(e){ return; }
+    if(!pj || !pj.id) return;
+    var isP = pj.d === "p";
+    if(isP && !propOn()) return;
+    getDoc(doc(db, isP ? "propertyJobs" : "jobs", pj.id)).then(function(snap){
+      if(!snap.exists()){ showToast(asT("الوظيفة دي مش موجودة أو اتحذفت", "This job no longer exists")); return; }
+      var lj = jobFromData(snap.id, snap.data());
+      linkedJobs[(isP ? "p:" : "c:") + lj.id] = lj;
+      state.jobsOpen[lj.id] = true;
+      jobCat = "all"; jobSearch = "";
+      state.tab = "jobs";
+      setDomain(isP ? "property" : "car");
+      maybeStartJobsListening();
+      setTimeout(function(){
+        var card = document.getElementById("job-" + lj.id);
+        if(card && card.scrollIntoView) card.scrollIntoView({ block:"center" });
+      }, 120);
+    }).catch(function(err){ console.error("pending job error:", err); });
+  }
   function jobIsExpired(j){ return !!j.expiresAt && j.expiresAt <= Date.now(); }
   function jobsList(){
     var all = state.domain === "property" ? state.propertyJobs : state.jobs;
+    var lpre = state.domain === "property" ? "p:" : "c:";
+    Object.keys(linkedJobs).forEach(function(k){
+      if(k.indexOf(lpre) !== 0) return;
+      var lj = linkedJobs[k];
+      if(!all.some(function(x){ return x.id === lj.id; })) all = [lj].concat(all);
+    });
     /* المنتهية بتختفي عن الكل، ما عدا صاحبها والأدمن (عشان يحذفوها أو يجدّدوها) */
     return all.filter(function(j){
       return !jobIsExpired(j) || state.isAdmin || (currentUser && j.ownerId === currentUser.uid);
@@ -4241,10 +4357,13 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var renewHtml = ((isMine || state.isAdmin) && jobIsExpired(j)) ? '<button class="job-renew" data-action="job-renew" data-id="' + esc(j.id) + '">' + esc(asT("تجديد 30 يوم", "Renew 30 days")) + '</button>' : '';
     var delHtml = (isMine || state.isAdmin) ? '<button class="job-del" data-action="job-delete" data-id="' + esc(j.id) + '">' + esc(t("jobs_delete")) + '</button>' : '';
     var open = !!state.jobsOpen[j.id];
-    return '<div class="job-card' + (open ? ' open' : '') + (jobIsExpired(j) ? ' expired' : '') + '">' +
+    var catLbl = j.category ? jobCatLabel(j.category) : "";
+    var shareHtml = '<button class="job-share" data-action="job-share" data-id="' + esc(j.id) + '">' + ICONS.link + ' ' + esc(asT("رابط الوظيفة", "Job link")) + '</button>';
+    return '<div class="job-card' + (open ? ' open' : '') + (jobIsExpired(j) ? ' expired' : '') + '" id="job-' + esc(j.id) + '">' +
       '<div class="job-head"><p class="job-title">' + esc(j.title) + '</p><span class="job-time">' + esc(formatRelative(j.createdAt)) + '</span></div>' +
       '<div class="job-pub">' +
         (roleText ? '<span class="mkt-role-badge"><span class="mkt-badge-lbl">' + esc(t("mkt_lbl_user")) + '</span>' + esc(roleText) + '</span>' : '') +
+        (catLbl ? '<span class="job-owner job-cat-tag">' + esc(catLbl) + '</span>' : '') +
         (j.ownerName ? '<span class="job-owner">' + esc(j.ownerName) + '</span>' : '') +
         (state.isAdmin ? '<span class="job-owner">' + countryLabel(j.country) + '</span>' : '') +
         (isMine ? '<span class="job-owner job-mine">' + esc(t("jobs_mine")) + '</span>' : '') +
@@ -4252,7 +4371,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       '</div>' +
       '<div class="job-more">' +
         '<p class="job-desc">' + esc(j.desc) + '</p>' +
-        ((contactHtml || delHtml) ? '<div class="job-actions">' + contactHtml + renewHtml + editHtml + delHtml + '</div>' : '') +
+        '<div class="job-actions">' + contactHtml + shareHtml + renewHtml + editHtml + delHtml + '</div>' +
       '</div>' +
       '<button class="job-toggle" data-action="job-toggle" data-id="' + esc(j.id) + '"><span class="jt-more">' + esc(t("jobs_read_more")) + ' ▾</span><span class="jt-less">' + esc(t("jobs_show_less")) + ' ▴</span></button>' +
     '</div>';
@@ -4265,6 +4384,9 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       '<div class="field"><label>' + esc(t("jobs_f_wa")) + '</label><input class="input" id="job-contact" dir="ltr" style="text-align:left" maxlength="20" inputmode="tel" value="' + esc(jobDraft.contact) + '" /></div>' +
       '<div class="field"><label>' + esc(t("jobs_f_email")) + '</label><input class="input" id="job-email" type="email" dir="ltr" style="text-align:left" maxlength="100" inputmode="email" autocapitalize="off" value="' + esc(jobDraft.email) + '" /></div>' +
       '<div class="field"><label>' + esc(t("jobs_f_link")) + '</label><input class="input" id="job-link" type="url" dir="ltr" style="text-align:left" maxlength="300" inputmode="url" autocapitalize="off" placeholder="https://" value="' + esc(jobDraft.link) + '" /></div>' +
+      '<div class="field"><label>' + esc(asT("التصنيف", "Category")) + '</label><select class="input" id="job-cat-sel">' +
+        jobCategories().map(function(c){ return '<option value="' + esc(c.id) + '"' + (jobDraft.category === c.id ? ' selected' : '') + '>' + esc(state.lang === "en" ? (c.en || c.ar) : c.ar) + '</option>'; }).join("") +
+      '</select></div>' +
       '<div class="field"><label>' + esc(asT("مدة الإعلان", "Listing duration")) + '</label><select class="input" id="job-days">' +
         (jobEditId ? '<option value="0"' + (Number(jobDraft.days) === 0 ? ' selected' : '') + '>' + esc(asT("بدون تغيير", "Keep current")) + '</option>' : '') + [7,15,30,60].map(function(n){ return '<option value="' + n + '"' + (Number(jobDraft.days) === n ? ' selected' : '') + '>' + esc(asT(n + " يوم", n + " days")) + '</option>'; }).join("") +
       '</select></div>' +
@@ -4276,6 +4398,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   var jobSearch = "";
   function jobMatchesSearch(j){
     var q = jobSearch.trim().toLowerCase();
+    if(jobCat !== "all" && j.category !== jobCat) return false;
     if(!q) return true;
     return (j.title + " " + j.desc + " " + j.ownerName).toLowerCase().indexOf(q) > -1;
   }
@@ -4286,7 +4409,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var iconBox = '<div class="box">' + ICONS.briefcase.replace('viewBox','style="width:24px;height:24px;color:#6c6c74" viewBox') + '</div>';
     if(!loaded) return '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(t("jobs_loading")) + '</p></div>';
     if(list.length === 0){
-      if(jobSearch.trim()) return '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(asT("لا نتائج للبحث", "No results")) + '</p></div>';
+      if(jobSearch.trim() || jobCat !== "all") return '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(asT("لا نتائج للبحث", "No results")) + '</p></div>';
       return '<div class="empty-state">' + iconBox + '<p class="t1">' + esc(t("jobs_empty_title")) + '</p><p class="t2">' + esc(t("jobs_empty_sub")) + '</p></div>';
     }
     return list.map(jobItemHtml).join("");
@@ -4303,6 +4426,9 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         (expiredCount ? '<button class="job-purge" data-action="jobs-purge-expired">' + esc(asT("حذف المنتهية (" + expiredCount + ")", "Delete expired (" + expiredCount + ")")) + '</button>' : '') +
       '</div>';
     }
+    if(jobCat !== "all" && !jobCategories().some(function(c){ return c.id === jobCat; })) jobCat = "all";
+    body += jobCatChipsHtml();
+    if(state.isAdmin) body += chanFold('jobcats', 'jobs_manage_cats', jobCatManageHtml());
     body += '<div id="jobs-list">' + jobsListHtml() + '</div>';
     return topbar(title, list.length + t("jobs_sub_suffix")) + '<div class="content">' + body + '</div>';
   }
@@ -5121,6 +5247,8 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var jeEl = document.getElementById("job-email"), jlEl = document.getElementById("job-link");
       if(jeEl) jeEl.oninput = function(e){ jobDraft.email = e.target.value; };
       if(jlEl) jlEl.oninput = function(e){ jobDraft.link = e.target.value; };
+      var jcatEl = document.getElementById("job-cat-sel");
+      if(jcatEl) jcatEl.onchange = function(e){ jobDraft.category = e.target.value; };
       var jdaysEl = document.getElementById("job-days");
       if(jdaysEl) jdaysEl.onchange = function(e){ var dv = Number(e.target.value); jobDraft.days = isNaN(dv) ? 30 : dv; };
     }
@@ -5687,6 +5815,35 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         .catch(function(err){ console.error("plans save error:", err); showToast(asT("فشل الحفظ — تأكد من تحديث القواعد", "Save failed — check the Firebase rules")); });
     } else if(action === "open-assistant"){
       faqOpen();
+    } else if(action === "job-cat"){
+      jobCat = el.getAttribute("data-value") || "all";
+      Array.prototype.forEach.call(document.querySelectorAll(".job-cat-chip"), function(b){ b.classList.toggle("active", b.getAttribute("data-value") === jobCat); });
+      var jlBox = document.getElementById("jobs-list");
+      if(jlBox) jlBox.innerHTML = jobsListHtml();
+    } else if(action === "job-cat-add"){
+      if(!state.isAdmin) return;
+      var cAr = (document.getElementById("job-cat-ar").value || "").trim();
+      var cEn = (document.getElementById("job-cat-en").value || "").trim();
+      if(!cAr){ showToast(asT("اكتب اسم التصنيف بالعربي", "Enter the category name in Arabic")); return; }
+      var cur = jobCategories().map(function(c){ return { id:c.id, ar:c.ar, en:c.en || c.ar }; });
+      var others = cur.filter(function(c){ return c.id === "other"; });
+      var rest = cur.filter(function(c){ return c.id !== "other"; });
+      rest.push({ id:"c" + Date.now().toString(36), ar:cAr, en:cEn || cAr });
+      saveJobCats(rest.concat(others)).then(function(){ showToast(asT("تمت إضافة التصنيف", "Category added")); })
+        .catch(function(err){ console.error("cat add error:", err); showToast(t("jobs_failed")); });
+    } else if(action === "job-cat-del"){
+      if(!state.isAdmin) return;
+      var delCid = el.getAttribute("data-id");
+      if(!window.confirm(asT("حذف التصنيف؟ الوظايف اللي فيه هتفضل ظاهرة في «الكل».", "Delete this category? Its jobs stay visible under “All”."))) return;
+      saveJobCats(jobCategories().filter(function(c){ return c.id !== delCid; }).map(function(c){ return { id:c.id, ar:c.ar, en:c.en || c.ar }; }))
+        .catch(function(err){ console.error("cat del error:", err); showToast(t("jobs_failed")); });
+    } else if(action === "job-share"){
+      var shId = el.getAttribute("data-id");
+      var shJob = jobsList().filter(function(x){ return x.id === shId; })[0];
+      if(!shJob) return;
+      copyText(jobShareUrl(shJob)).then(function(ok){
+        showToast(ok ? asT("تم نسخ رابط الوظيفة", "Job link copied") : asT("تعذّر النسخ", "Copy failed"));
+      });
     } else if(action === "job-renew"){
       var rnId = el.getAttribute("data-id");
       updateDoc(doc(db, state.domain === "property" ? "propertyJobs" : "jobs", rnId), { expiresAt: Date.now() + 30 * 86400000, updatedAt: Date.now() }).then(function(){
@@ -5706,7 +5863,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var ejJob = jobsList().filter(function(x){ return x.id === ejId; })[0];
       if(!ejJob) return;
       jobEditId = ejId;
-      jobDraft = { title:ejJob.title, desc:ejJob.desc, contact:ejJob.contact, email:ejJob.email, link:ejJob.link, days:0 };
+      jobDraft = { title:ejJob.title, desc:ejJob.desc, contact:ejJob.contact, email:ejJob.email, link:ejJob.link, days:0, category:ejJob.category || "other" };
       state.showJobForm = true;
       render();
       setTimeout(function(){ var f = document.getElementById("job-form"); if(f && f.scrollIntoView) f.scrollIntoView({block:"start"}); }, 30);
@@ -5719,7 +5876,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     } else if(action === "job-cancel"){
       jobEditId = null;
       state.showJobForm = false;
-      jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30 };
+      jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30, category:"other" };
       render();
     } else if(action === "job-submit"){
       var jTitle = jobDraft.title.trim(), jDesc = jobDraft.desc.trim(), jContact = jobDraft.contact.trim();
@@ -5730,7 +5887,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       if(jLinkRaw && !jLinkV){ showToast(t("jobs_bad_link")); return; }
       var jProp = state.domain === "property";
       if(jobEditId){
-        var upd = { title: jTitle, desc: jDesc, contact: jContact, email: jEmailV, link: jLinkV, updatedAt: Date.now() };
+        var upd = { title: jTitle, desc: jDesc, contact: jContact, email: jEmailV, link: jLinkV, updatedAt: Date.now(), category: jobDraft.category || "other" };
         var upDays = Number(jobDraft.days);
         if([7,15,30,60].indexOf(upDays) > -1) upd.expiresAt = Date.now() + upDays * 86400000;
         updateDoc(doc(db, jProp ? "propertyJobs" : "jobs", jobEditId), upd).then(function(){
@@ -5741,7 +5898,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         });
         jobEditId = null;
         state.showJobForm = false;
-        jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30 };
+        jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30, category:"other" };
         render();
         return;
       }
@@ -5749,7 +5906,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       addDoc(collection(db, jProp ? "propertyJobs" : "jobs"), {
         ownerId: currentUser.uid, ownerName: jName, title: jTitle, desc: jDesc, contact: jContact, email: jEmailV, link: jLinkV,
         role: (jProp ? state.myProfile.propertyRole : state.myProfile.carRole) || "",
-        country: state.myCountry || "egypt", createdAt: Date.now(),
+        country: state.myCountry || "egypt", createdAt: Date.now(), category: jobDraft.category || "other",
         expiresAt: Date.now() + ([7,15,30,60].indexOf(Number(jobDraft.days)) > -1 ? Number(jobDraft.days) : 30) * 86400000
       }).then(function(){
         showToast(t("jobs_published"));
@@ -5758,7 +5915,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         showToast(t("jobs_failed"));
       });
       state.showJobForm = false;
-      jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30 };
+      jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30, category:"other" };
       render();
     } else if(action === "job-delete"){
       if(!window.confirm(t("jobs_delete_confirm"))) return;
@@ -7253,12 +7410,19 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   ];
   state.plans = DEFAULT_PLANS.map(function(p){ return Object.assign({}, p); });
   state.adminWa = "";
-  var unsubPlans = null, unsubFeatures = null;
+  var unsubPlans = null, unsubFeatures = null, unsubJobCats = null;
   function propOn(){ return state.propertyEnabled !== false; }
   var plansDraft = { plans: [], wa: "" };
 
   function startPlansListening(){
     if(unsubPlans) return;
+    unsubJobCats = onSnapshot(doc(db, "appSettings", "jobCategories"), function(snap){
+      var cd = snap.data() || {};
+      ["car","property"].forEach(function(k){
+        jobCatsRemote[k] = Array.isArray(cd[k]) ? cd[k].filter(function(c){ return c && c.id && c.ar; }) : null;
+      });
+      render();
+    }, function(err){ console.error("jobCats watch error:", err); });
     unsubFeatures = onSnapshot(doc(db, "appSettings", "features"), function(snap){
       var fd = snap.data();
       state.propertyEnabled = !(fd && fd.propertyEnabled === false);
