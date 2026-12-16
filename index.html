@@ -1004,7 +1004,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       campaign_count_label: "عدد مرات النشر لكل قناة مختارة",
       choose_channel_first_edit: "اختر قناة واحدة أو أكتر من فوق عشان تحدد عدد النشر المطلوب لها",
       choose_channel_first_new: "اختر قناة واحدة أو أكتر من فوق عشان تبدأ الحملة عليها",
-      publish_count_placeholder: "عدد مرات النشر", publish_count_example: "مثال: 50",
+      publish_count_placeholder: "عدد مرات النشر (الافتراضي 1)", publish_count_example: "الافتراضي: 1",
       done_so_far: "(تم ", done_so_far_suffix: " لحد دلوقتي)",
       cancel_btn: "إلغاء", save_changes_btn: "حفظ التغييرات", add_to_queue_btn: "إضافة إلى الطابور",
       global_channels_word: "القنوات العامة", my_private_channels_word: "قنواتي الخاصة",
@@ -1229,7 +1229,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       campaign_count_label: "Number of posts for each selected channel",
       choose_channel_first_edit: "Choose one or more channels above to set the required post count",
       choose_channel_first_new: "Choose one or more channels above to start the campaign",
-      publish_count_placeholder: "Number of posts", publish_count_example: "e.g. 50",
+      publish_count_placeholder: "Number of posts (default 1)", publish_count_example: "Default: 1",
       done_so_far: "(", done_so_far_suffix: " done so far)",
       cancel_btn: "Cancel", save_changes_btn: "Save changes", add_to_queue_btn: "Add to queue",
       global_channels_word: "Global channels", my_private_channels_word: "My private channels",
@@ -5539,9 +5539,10 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     } else if(action === "submit-car"){
       if(formDraft.name.trim().length === 0) return;
       var campaignObj = {};
-      Object.keys(formDraft.campaign).forEach(function(pid){
+      Object.keys(formDraft.selectedChannels).forEach(function(pid){
         if(!formDraft.selectedChannels[pid]) return;
         var n = parseInt(formDraft.campaign[pid], 10);
+        if(isNaN(n)) n = 1; /* القناة اتحددت من غير عدد → 1 تلقائي */
         if(n > 0) campaignObj[pid] = { target: n, done: 0 };
       });
       addCar(formDraft.name, formDraft.adLink, formDraft.notes, formDraft.priority, campaignObj, formDraft.listingType);
@@ -5636,8 +5637,9 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       effectiveChannels().filter(function(p){ return p.active; }).forEach(function(p){
         var cEl = document.getElementById("ce-camp-" + p.id);
         var n = cEl ? parseInt(cEl.value, 10) : NaN;
+        var existing = carBeingEdited ? campaignEntry(carBeingEdited, p.id) : null;
+        if(cEl && isNaN(n)) n = existing ? existing.target : 1;
         if(n > 0){
-          var existing = carBeingEdited ? campaignEntry(carBeingEdited, p.id) : null;
           newCampaign[p.id] = { target: n, done: existing ? Math.min(existing.done, n) : 0 };
         }
       });
@@ -6030,9 +6032,10 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var pfName = pfNameEl ? pfNameEl.value.trim() : "";
       if(!pfName){ showToast(t("prop_name_required")); return; }
       var propCampaignObj = {};
-      Object.keys(propFormDraft.campaign).forEach(function(pid){
+      Object.keys(propFormDraft.selectedChannels).forEach(function(pid){
         if(!propFormDraft.selectedChannels[pid]) return;
         var pn = parseInt(propFormDraft.campaign[pid], 10);
+        if(isNaN(pn)) pn = 1;
         if(pn > 0) propCampaignObj[pid] = { target: pn, done: 0 };
       });
       addProperty({
@@ -6106,8 +6109,9 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       effectivePropertyChannels().filter(function(p){ return p.active; }).forEach(function(p){
         var cEl = document.getElementById("pe-camp-" + p.id);
         var n = cEl ? parseInt(cEl.value, 10) : NaN;
+        var existing = propBeingEdited ? campaignEntry(propBeingEdited, p.id) : null;
+        if(cEl && isNaN(n)) n = existing ? existing.target : 1;
         if(n > 0){
-          var existing = propBeingEdited ? campaignEntry(propBeingEdited, p.id) : null;
           newPropCampaign[p.id] = { target: n, done: existing ? Math.min(existing.done, n) : 0 };
         }
       });
