@@ -33,7 +33,7 @@
     --green:#34d399; --sky:#38bdf8;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
+  html,body{height:100%; max-width:100%; overflow-x:clip;}
   body{
     margin:0; background:var(--ink-900); color:var(--text-1);
     font-family:'Cairo',system-ui,sans-serif; -webkit-font-smoothing:antialiased;
@@ -64,7 +64,9 @@
   .navbtn:active{transform:scale(.93);}
   .navbtn.active{color:var(--red);}
   .navbtn .bar{position:absolute; top:0; width:32px; height:2px; border-radius:2px; background:var(--red);}
+  .navbtn{min-width:0;}
   .navbtn svg{width:19px; height:19px;}
+  @media (max-width:420px){ .navbtn span{font-size:10px; white-space:nowrap;} }
   .navbtn span{font-size:11px; font-weight:700;}
 
   /* cards */
@@ -286,7 +288,11 @@
   .job-owner{font-size:12px; color:var(--text-4); font-weight:700;}
   .job-mine{color:var(--gold);}
   .job-desc{font-size:13.5px; color:var(--text-2); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere;}
-  .job-actions{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;}
+  .job-actions{display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px; margin-top:12px; min-width:0;}
+  .job-actions .job-del{margin-inline-start:auto;}
+  .job-card{min-width:0; max-width:100%; overflow:hidden;}
+  .sec-link{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--sky); background:var(--ink-850); border:1px solid var(--ink-700); border-radius:999px; padding:7px 13px; margin-bottom:12px;}
+  .sec-link svg{width:13px; height:13px;}
   .job-more{display:none;}
   .job-card.open .job-more{display:block;}
   .job-toggle{display:block; width:100%; margin-top:2px; padding:9px 0 2px; font-size:12.5px; font-weight:800; color:var(--sky); text-align:center; border-top:1px solid var(--ink-700);}
@@ -315,8 +321,7 @@
   .job-renew{font-size:12px; font-weight:800; color:#1fd16b; background:rgba(31,209,107,.1); border:1px solid rgba(31,209,107,.3); border-radius:9px; padding:7px 14px;}
   .job-bar{display:flex; gap:8px; margin-bottom:12px;} .job-bar .input{flex:1; min-width:0;}
   .job-purge{font-size:12px; font-weight:800; color:var(--red); background:rgba(232,25,44,.1); border:1px solid rgba(232,25,44,.3); border-radius:12px; padding:0 14px; white-space:nowrap;}
-  .job-edit{font-size:12px; font-weight:800; color:var(--sky); background:rgba(80,160,255,.1); border:1px solid rgba(80,160,255,.3); border-radius:9px; padding:7px 14px; margin-inline-start:auto;}
-  .job-edit + .job-del{margin-inline-start:0;}
+  .job-edit{font-size:12px; font-weight:800; color:var(--sky); background:rgba(80,160,255,.1); border:1px solid rgba(80,160,255,.3); border-radius:9px; padding:7px 14px;}
   .job-del{font-size:12px; font-weight:800; color:var(--red); background:rgba(232,25,44,.1); border:1px solid rgba(232,25,44,.3); border-radius:9px; padding:7px 14px; margin-inline-start:auto;}
   /* إحصائيات التطبيق */
   .as-chips{display:flex; gap:8px; margin-bottom:14px; overflow-x:auto; scrollbar-width:none;}
@@ -1912,6 +1917,15 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   (function(){
     try{
       var up = new URLSearchParams(location.search);
+      var qtab = up.get("tab");
+      if(qtab === "jobs" || qtab === "marketplace"){
+        state.tab = qtab;
+        state.domain = up.get("d") === "p" ? "property" : "car";
+        try{ localStorage.setItem("lam7_domain", state.domain); }catch(e){}
+        up.delete("tab"); up.delete("d");
+        var qs0 = up.toString();
+        history.replaceState(null, "", location.pathname + (qs0 ? "?" + qs0 : "") + location.hash);
+      }
       var jid = up.get("job");
       if(jid){
         localStorage.setItem("lam7_pending_job", JSON.stringify({ id: jid, d: up.get("d") === "p" ? "p" : "c" }));
@@ -3929,7 +3943,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         ? '<p style="text-align:center;color:#8a8a92;font-size:13px;padding:40px 0">' + esc(t("no_matching_results")) + '</p>'
         : '<div class="card">' + list.map(marketplaceItem).join("") + '</div>');
     }
-    return topbar(title, sub) + '<div class="content">' + body + '</div>';
+    return topbar(title, sub) + '<div class="content">' + sectionLinkBtn("marketplace") + body + '</div>';
   }
 
   /* ---------------- channels (publishing places) management ---------------- */
@@ -4225,8 +4239,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     if(state.isAdmin) items.push(tile("features", ICONS.pin, asT("قسم العقارات", "Properties section"), propOn() ? asT("مفعّل — اضغط للإيقاف", "On — tap to turn off") : asT("متوقف — اضغط للتفعيل", "Off — tap to turn on"), "", 0).replace('data-action="switch-tab" data-value="features"', 'data-action="toggle-property-enabled"'));
     items.push(tile("assistant", ICONS.chat, t("more_assistant"), t("more_assistant_desc"), "", 0).replace('data-action="switch-tab"', 'data-action="open-assistant"'));
     if(items.length % 2 === 1) items[items.length - 1] = items[items.length - 1].replace('class="more-tile ', 'class="more-tile more-wide ');
-    var html = tile("jobs", ICONS.briefcase, t(isProp ? "more_jobs_prop" : "more_jobs_car"), t("more_jobs_desc"), "more-hero", 0) +
-      '<div class="more-grid">' + items.join("") + '</div>';
+    var html = '<div class="more-grid">' + items.join("") + '</div>';
     return topbar(t("more_title"), t("more_sub")) + '<div class="content">' + html + '</div>';
   }
 
@@ -4282,6 +4295,12 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var dom = state.domain === "property" ? "property" : "car";
     var patch = {}; patch[dom] = list; patch.updatedAt = Date.now();
     return setDoc(doc(db, "appSettings", "jobCategories"), patch, { merge: true });
+  }
+  function sectionUrl(tab){
+    return location.origin + location.pathname + "?tab=" + tab + "&d=" + (state.domain === "property" ? "p" : "c");
+  }
+  function sectionLinkBtn(tab){
+    return '<button class="sec-link" data-action="copy-section-link" data-value="' + tab + '">' + ICONS.link + ' ' + esc(tab === "jobs" ? asT("نسخ رابط قسم الوظائف", "Copy Jobs section link") : asT("نسخ رابط قسم المعرض", "Copy Marketplace link")) + '</button>';
   }
   function jobShareUrl(j){
     return location.origin + location.pathname + "?job=" + encodeURIComponent(j.id) + "&d=" + (state.domain === "property" ? "p" : "c");
@@ -4430,7 +4449,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     body += jobCatChipsHtml();
     if(state.isAdmin) body += chanFold('jobcats', 'jobs_manage_cats', jobCatManageHtml());
     body += '<div id="jobs-list">' + jobsListHtml() + '</div>';
-    return topbar(title, list.length + t("jobs_sub_suffix")) + '<div class="content">' + body + '</div>';
+    return topbar(title, list.length + t("jobs_sub_suffix")) + '<div class="content">' + sectionLinkBtn("jobs") + body + '</div>';
   }
 
   function tabsList(){
@@ -4440,6 +4459,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       { id:"today", label:t("tab_today"), icon:ICONS.today },
       { id:"manage", label: isProp ? t("tab_properties") : t("tab_manage"), icon: isProp ? ICONS.home : ICONS.cars },
       { id:"marketplace", label:t("tab_marketplace"), icon:ICONS.tag },
+      { id:"jobs", label:asT("الوظائف", "Jobs"), icon:ICONS.briefcase },
       { id:"channels", label:t("tab_channels"), icon:ICONS.broadcast },
       { id:"more", label:t("tab_more"), icon:ICONS.more }
     ];
@@ -4457,7 +4477,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   function bottomNav(){
     return '<div class="bottomnav"><div class="bottomnav-inner" style="--tab-count:' + visibleTabs().length + '">' +
       visibleTabs().map(function(t){
-        var active = state.tab === t.id || (t.id === "more" && ["stats","jobs","subscriptions","appstats","mysub","plans"].indexOf(state.tab) > -1);
+        var active = state.tab === t.id || (t.id === "more" && ["stats","subscriptions","appstats","mysub","plans","features"].indexOf(state.tab) > -1);
         return '<button class="navbtn' + (active?' active':'') + '" data-action="switch-tab" data-value="' + t.id + '">' +
           (active ? '<span class="bar"></span>' : '') + navIcon(t) + '<span>' + t.label + '</span></button>';
       }).join("") +
@@ -5120,7 +5140,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     else if(state.tab === "channels") html += screenChannels();
     else if(state.tab === "stats") html += withBack(screenStats());
     else if(state.tab === "more") html += screenMore();
-    else if(state.tab === "jobs") html += withBack(screenJobs());
+    else if(state.tab === "jobs") html += screenJobs();
     else if(state.tab === "appstats" && state.isAdmin) html += withBack(screenAppStats());
     else if(state.tab === "mysub" && !state.isAdmin) html += withBack(screenMySub());
     else if(state.tab === "plans" && state.isAdmin) html += withBack(screenPlansAdmin());
@@ -5837,6 +5857,11 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       if(!window.confirm(asT("حذف التصنيف؟ الوظايف اللي فيه هتفضل ظاهرة في «الكل».", "Delete this category? Its jobs stay visible under “All”."))) return;
       saveJobCats(jobCategories().filter(function(c){ return c.id !== delCid; }).map(function(c){ return { id:c.id, ar:c.ar, en:c.en || c.ar }; }))
         .catch(function(err){ console.error("cat del error:", err); showToast(t("jobs_failed")); });
+    } else if(action === "copy-section-link"){
+      var secTab = el.getAttribute("data-value") === "jobs" ? "jobs" : "marketplace";
+      copyText(sectionUrl(secTab)).then(function(ok){
+        showToast(ok ? asT("تم نسخ رابط القسم", "Section link copied") : asT("تعذّر النسخ", "Copy failed"));
+      });
     } else if(action === "job-share"){
       var shId = el.getAttribute("data-id");
       var shJob = jobsList().filter(function(x){ return x.id === shId; })[0];
