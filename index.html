@@ -288,8 +288,12 @@
   .job-owner{font-size:12px; color:var(--text-4); font-weight:700;}
   .job-mine{color:var(--gold);}
   .job-desc{font-size:13.5px; color:var(--text-2); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere;}
-  .job-actions{display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px; margin-top:12px; min-width:0;}
-  .job-actions .job-del{margin-inline-start:auto;}
+  .job-actions{display:block; margin-top:12px; min-width:0;}
+  .job-actions .job-btns{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px;}
+  .job-actions .job-btn{justify-content:center; width:100%; box-sizing:border-box; padding:10px 8px;}
+  .job-tools{display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:8px; margin-top:8px;}
+  .job-tools > button{display:flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; width:100%; padding:10px 6px; font-size:12.5px; font-weight:800; border-radius:10px; white-space:nowrap; margin:0;}
+  .job-tools:has(.job-renew){grid-template-columns:repeat(2,1fr);}
   .job-card{min-width:0; max-width:100%; overflow:hidden;}
   .sec-link{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--sky); background:var(--ink-850); border:1px solid var(--ink-700); border-radius:999px; padding:7px 13px; margin-bottom:12px;}
   .sec-link svg{width:13px; height:13px;}
@@ -4390,7 +4394,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       '</div>' +
       '<div class="job-more">' +
         '<p class="job-desc">' + esc(j.desc) + '</p>' +
-        '<div class="job-actions">' + contactHtml + shareHtml + renewHtml + editHtml + delHtml + '</div>' +
+        '<div class="job-actions">' + contactHtml + '<div class="job-tools">' + shareHtml + renewHtml + editHtml + delHtml + '</div></div>' +
       '</div>' +
       '<button class="job-toggle" data-action="job-toggle" data-id="' + esc(j.id) + '"><span class="jt-more">' + esc(t("jobs_read_more")) + ' ▾</span><span class="jt-less">' + esc(t("jobs_show_less")) + ' ▴</span></button>' +
     '</div>';
@@ -4459,8 +4463,8 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       { id:"today", label:t("tab_today"), icon:ICONS.today },
       { id:"manage", label: isProp ? t("tab_properties") : t("tab_manage"), icon: isProp ? ICONS.home : ICONS.cars },
       { id:"marketplace", label:t("tab_marketplace"), icon:ICONS.tag },
-      { id:"jobs", label:asT("الوظائف", "Jobs"), icon:ICONS.briefcase },
       { id:"channels", label:t("tab_channels"), icon:ICONS.broadcast },
+      { id:"jobs", label:asT("الوظائف", "Jobs"), icon:ICONS.briefcase },
       { id:"more", label:t("tab_more"), icon:ICONS.more }
     ];
   }
