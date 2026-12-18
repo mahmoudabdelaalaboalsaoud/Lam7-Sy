@@ -2931,7 +2931,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var pending = isPending(car.id, platform);
     var isMessaging = !!meta.messaging;
     var safeChanUrl = !isMessaging ? sanitizeHref(meta.url) : "";
-    var gotoHtml = safeChanUrl ? '<a class="btn-goto" href="' + esc(safeChanUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.send.replace('viewBox','style="width:15px;height:15px" viewBox') + esc(t("run_task_btn")) + '</a>' : '';
+    var gotoHtml = safeChanUrl ? '<a class="btn-goto" data-action="copy-ad-go" data-car="' + esc(car.id) + '" href="' + esc(safeChanUrl) + '" target="_blank" rel="noopener noreferrer">' + ICONS.send.replace('viewBox','style="width:15px;height:15px" viewBox') + esc(t("run_task_btn")) + '</a>' : '';
     var linksToday = linksTodayCount(car.id, platform);
     var campaignHtml = '';
     var actionsHtml;
@@ -4896,6 +4896,14 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       return ok;
     }catch(_){ return false; }
   }
+  /* نص الإعلان الجاهز: الاسم + الملاحظات + رابط الإعلان */
+  function adTextFor(item){
+    var parts = [];
+    if(item.name) parts.push(item.name);
+    if(item.notes) parts.push(item.notes);
+    if(item.adLink) parts.push(normalizeUrl(item.adLink));
+    return parts.join("\n\n");
+  }
   function copyText(text){
     if(navigator.clipboard && navigator.clipboard.writeText){
       return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return legacyCopy(text); });
@@ -5871,6 +5879,14 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       if(!window.confirm(asT("حذف التصنيف؟ الوظايف اللي فيه هتفضل ظاهرة في «الكل».", "Delete this category? Its jobs stay visible under “All”."))) return;
       saveJobCats(jobCategories().filter(function(c){ return c.id !== delCid; }).map(function(c){ return { id:c.id, ar:c.ar, en:c.en || c.ar }; }))
         .catch(function(err){ console.error("cat del error:", err); showToast(t("jobs_failed")); });
+    } else if(action === "copy-ad-go"){
+      /* الرابط بيفتح القناة في تاب جديد بشكل طبيعي، واحنا بننسخ نص الإعلان قبلها */
+      var adCarId = el.getAttribute("data-car");
+      var adItem = (state.domain === "property" ? state.properties : state.cars).filter(function(x){ return x.id === adCarId; })[0];
+      var adTxt = adItem ? adTextFor(adItem) : "";
+      if(adTxt) copyText(adTxt).then(function(ok){
+        if(ok) showToast(asT("تم نسخ نص الإعلان — الصقه في القناة", "Ad text copied — paste it in the channel"));
+      });
     } else if(action === "copy-section-link"){
       var secTab = el.getAttribute("data-value") === "jobs" ? "jobs" : "marketplace";
       copyText(sectionUrl(secTab)).then(function(ok){
