@@ -1577,7 +1577,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         };
       });
       state.propertiesLoaded = true;
-      render();
+      renderSoon();
     }, function(err){
       /* لو حصل خطأ هنا (زي مشكلة صلاحيات Firestore Rules لسه ما
          اتظبطتش لمجموعة العقارات الجديدة)، ميوقفش التطبيق كله —
@@ -1606,7 +1606,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         };
       }).sort(function(a,b){ return a.order - b.order; });
       state.propertyPlatformsLoaded = true;
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore propertyPlatforms sync error:", err);
     });
@@ -1637,7 +1637,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       });
       state.carsLoaded = true;
       state.loading = !(state.carsLoaded && state.platformsLoaded);
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore cars sync error:", err);
       showConnectionError();
@@ -1671,7 +1671,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       }).sort(function(a,b){ return a.order - b.order; });
       state.platformsLoaded = true;
       state.loading = !(state.carsLoaded && state.platformsLoaded);
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore platforms sync error:", err);
       showConnectionError();
@@ -1682,7 +1682,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         var data = d.data();
         return { id: d.id, carId: data.carId, carName: data.carName, platform: data.platform, timestamp: data.timestamp || 0, quantity: data.quantity || 1, links: Array.isArray(data.links) ? data.links : [] };
       }).sort(function(a,b){ return b.timestamp - a.timestamp; });
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore log sync error:", err);
     });
@@ -1692,7 +1692,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         var data = d.data();
         return { id: d.id, carId: data.carId, carName: data.carName, platform: data.platform, timestamp: data.timestamp || 0, quantity: data.quantity || 1, links: Array.isArray(data.links) ? data.links : [] };
       }).sort(function(a,b){ return b.timestamp - a.timestamp; });
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore propertyPublishLog sync error:", err);
     });
@@ -1759,7 +1759,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         return b.createdAt - a.createdAt;
       });
       state.marketplaceLoaded = true;
-      render();
+      renderSoon();
     }, function(err){
       console.error("marketplace sync error:", err);
       state.marketplaceLoaded = true;
@@ -1786,7 +1786,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         return b.createdAt - a.createdAt;
       });
       state.propertyMarketplaceLoaded = true;
-      render();
+      renderSoon();
     }, function(err){
       console.error("propertyMarketplace sync error:", err);
       state.propertyMarketplaceLoaded = true;
@@ -1814,7 +1814,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         };
       }).sort(function(a,b){ return a.order - b.order; });
       state.globalChannelsLoaded = true;
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore globalChannels sync error:", err);
     });
@@ -1825,7 +1825,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var map = {};
       snap.docs.forEach(function(d){ map[d.id] = d.data(); });
       state.channelOverrides = map;
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore channelOverrides sync error:", err);
     });
@@ -1851,7 +1851,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         };
       }).sort(function(a,b){ return a.order - b.order; });
       state.propertyGlobalChannelsLoaded = true;
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore propertyGlobalChannels sync error:", err);
     });
@@ -1862,7 +1862,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var map = {};
       snap.docs.forEach(function(d){ map[d.id] = d.data(); });
       state.propertyChannelOverrides = map;
-      render();
+      renderSoon();
     }, function(err){
       console.error("Firestore propertyChannelOverrides sync error:", err);
     });
@@ -2012,7 +2012,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       if(!activeLogged){ activeLogged = true; updateDoc(doc(db, "accounts", userId), { lastActiveAt: Date.now() }).catch(function(){ activeLogged = false; }); }
       state.accountStatusResolved = true;
       if(!accountCreating) maybeStartAppDataListeners(userId);
-      render();
+      renderSoon();
     }, function(err){
       console.error("account watch error:", err);
       state.accountStatusResolved = true;
@@ -2041,7 +2041,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         state.adminAccountsLoaded = true;
         notifyNewPending(snap);
         syncPendingIndicators();
-        render();
+        renderSoon();
       }, function(err){
         console.error("admin accounts watch error:", err);
         showToast(state.lang==="en" ? "Failed to load accounts — check Firestore Rules permissions" : "فشل تحميل الحسابات — تحقق من صلاحيات Firestore Rules");
@@ -4222,7 +4222,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       }).filter(function(j){ return state.isAdmin || j.country === myC; })
         .sort(function(a,b){ return b.createdAt - a.createdAt; });
       if(isProp){ state.propertyJobs = list; state.propertyJobsLoaded = true; } else { state.jobs = list; state.jobsLoaded = true; }
-      render();
+      renderSoon();
     }, function(err){
       console.error("jobs sync error:", err);
       if(isProp) state.propertyJobsLoaded = true; else state.jobsLoaded = true;
@@ -4465,9 +4465,9 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var isProp = state.domain === "property";
     return [
       { id:"today", label:t("tab_today"), icon:ICONS.today },
+      { id:"channels", label:t("tab_channels"), icon:ICONS.broadcast },
       { id:"manage", label: isProp ? t("tab_properties") : t("tab_manage"), icon: isProp ? ICONS.home : ICONS.cars },
       { id:"marketplace", label:t("tab_marketplace"), icon:ICONS.tag },
-      { id:"channels", label:t("tab_channels"), icon:ICONS.broadcast },
       { id:"jobs", label:asT("الوظائف", "Jobs"), icon:ICONS.briefcase },
       { id:"more", label:t("tab_more"), icon:ICONS.more }
     ];
@@ -5113,6 +5113,13 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     '</div>';
   }
 
+  /* تجميع إعادة الرسم: تحديثات Firebase المتتالية بتتحوّل لرسمة واحدة بدل 18 */
+  var renderQueued = false;
+  function renderSoon(){
+    if(renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(function(){ renderQueued = false; render(); });
+  }
   function render(){
     if(!state.authResolved){
       document.getElementById("app").innerHTML = splashHtml();
@@ -7478,12 +7485,12 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       ["car","property"].forEach(function(k){
         jobCatsRemote[k] = Array.isArray(cd[k]) ? cd[k].filter(function(c){ return c && c.id && c.ar; }) : null;
       });
-      render();
+      renderSoon();
     }, function(err){ console.error("jobCats watch error:", err); });
     unsubFeatures = onSnapshot(doc(db, "appSettings", "features"), function(snap){
       var fd = snap.data();
       state.propertyEnabled = !(fd && fd.propertyEnabled === false);
-      if(!propOn() && state.domain === "property") setDomain("car"); else render();
+      if(!propOn() && state.domain === "property") setDomain("car"); else renderSoon();
     }, function(err){ console.error("features watch error:", err); });
     unsubPlans = onSnapshot(doc(db, "appSettings", "plans"), function(snap){
       var d = snap.data();
@@ -7495,7 +7502,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         });
       }
       state.adminWa = (d && d.adminWhatsapp) || "";
-      render();
+      renderSoon();
     }, function(err){ console.error("plans watch error:", err); });
   }
   function planCur(){ return state.myCountry === "egypt" ? "EGP" : "USD"; }
