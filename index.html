@@ -24,6 +24,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js" />
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js" />
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js" />
+<link rel="preload" as="image" href="logo.png" />
 <style>
   :root{
     --ink-950:#0a0a0c; --ink-900:#0d0d0d; --ink-850:#141417; --ink-800:#1a1a1f;
@@ -4465,8 +4466,8 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var isProp = state.domain === "property";
     return [
       { id:"today", label:t("tab_today"), icon:ICONS.today },
-      { id:"channels", label:t("tab_channels"), icon:ICONS.broadcast },
       { id:"manage", label: isProp ? t("tab_properties") : t("tab_manage"), icon: isProp ? ICONS.home : ICONS.cars },
+      { id:"channels", label:t("tab_channels"), icon:ICONS.broadcast },
       { id:"marketplace", label:t("tab_marketplace"), icon:ICONS.tag },
       { id:"jobs", label:asT("الوظائف", "Jobs"), icon:ICONS.briefcase },
       { id:"more", label:t("tab_more"), icon:ICONS.more }
