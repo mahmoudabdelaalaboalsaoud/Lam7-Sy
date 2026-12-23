@@ -406,14 +406,19 @@
   .bb-arr{font-size:17px; line-height:1;}
   .chan-fold{margin-bottom:14px; border:1px solid var(--ink-700); border-radius:14px; background:var(--ink-850); overflow:hidden;}
   .chan-fold.open{border-color:rgba(232,25,44,.4);}
+  .sec-fold{border-color:var(--ink-700)!important; background:transparent; border:none; border-radius:0; margin-bottom:10px; overflow:visible;}
+  .sec-fold>.chan-fold-head{padding:6px 2px 8px; font-size:13px; color:var(--text-4);}
+  .sec-fold.priv>.chan-fold-head{color:var(--sky);}
+  .sec-fold>.chan-fold-body>.chan-fold-in{overflow:visible;}
+  .sec-count{font-size:11px; font-weight:800; color:var(--text-5); background:var(--ink-800); border-radius:999px; padding:1px 8px; margin-inline-start:6px;}
   .chan-fold-head{display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; text-align:start; color:#fff; font-size:14px; font-weight:800;}
   .cf-plus{flex-shrink:0; width:26px; height:26px; border-radius:50%; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1; transition:transform .25s;}
-  .chan-fold.open .cf-plus{transform:rotate(45deg);}
+  .chan-fold.open>.chan-fold-head .cf-plus{transform:rotate(45deg);}
   .cf-title{flex:1; min-width:0;}
   .cf-chev{color:var(--text-4); transition:transform .25s;}
-  .chan-fold.open .cf-chev{transform:rotate(180deg);}
+  .chan-fold.open>.chan-fold-head .cf-chev{transform:rotate(180deg);}
   .chan-fold-body{display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s ease;}
-  .chan-fold.open .chan-fold-body{grid-template-rows:1fr;}
+  .chan-fold.open>.chan-fold-body{grid-template-rows:1fr;}
   .chan-fold-in{overflow:hidden; min-height:0;}
   .chan-fold .chan-add-card{margin:0; border:none; border-top:1px solid var(--ink-700); border-radius:0; background:transparent;}
   .chan-fold .chan-add-card > p:first-child{display:none;}
@@ -523,19 +528,24 @@
   .chan-add-card{background:var(--ink-850); border:1px dashed var(--ink-600); border-radius:16px; padding:16px; margin-bottom:14px;}
   .chan-add-row{display:flex; gap:8px;}
   .chan-emoji-input{width:56px; flex-shrink:0; text-align:center; font-size:20px; padding:13px 4px;}
-  .chan-item{position:relative; display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px 12px; background:var(--ink-850); border:1px solid var(--ink-700); border-radius:16px; padding:12px 14px 12px 16px; margin-bottom:10px; overflow:hidden;}
-  .chan-item.chan-item--private{border-color:rgba(56,189,248,.4); background:linear-gradient(135deg, rgba(56,189,248,.1), var(--ink-850) 55%);}
-  .chan-item.chan-item--private::before{content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:4px; background:var(--sky);}
-  .chan-private-badge{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; color:var(--sky); background:rgba(56,189,248,.14); border:1px solid rgba(56,189,248,.35); border-radius:999px; padding:2px 8px; margin-inline-start:6px; white-space:nowrap; vertical-align:middle;}
-  .chan-emoji{width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0;}
-  .chan-mid{flex:1 1 170px; min-width:0;}
-  .chan-name{font-size:15.5px; font-weight:800; color:#fff; overflow-wrap:break-word; word-break:break-word; white-space:normal; line-height:1.4;}
-  .chan-sub{font-size:12.5px; font-weight:700; margin-top:4px; line-height:1.7;}
-  .chan-actions{display:flex; gap:6px; flex-shrink:0; margin-inline-start:auto;}
-  .chan-icon-btn{width:32px; height:32px; border-radius:9px; background:var(--ink-800); border:1px solid var(--ink-600); display:flex; align-items:center; justify-content:center; color:var(--text-5); transition:transform .1s; flex-shrink:0;}
-  .chan-icon-btn:active{transform:scale(.9);}
-  .chan-icon-btn svg{width:14px; height:14px;}
-  .chan-icon-btn.danger-confirm{width:auto; padding:0 10px; background:var(--red); color:#fff; font-size:12px; font-weight:800; white-space:nowrap;}
+  .chan-item{position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; background:var(--ink-850); border:1px solid var(--ink-700); border-radius:14px; padding:9px 12px; margin-bottom:8px; overflow:hidden;}
+  .chan-item.chan-item--private{border-color:rgba(56,189,248,.4); background:linear-gradient(135deg, rgba(56,189,248,.08), var(--ink-850) 55%); box-shadow:inset 3px 0 0 var(--sky);}
+  html[dir="rtl"] .chan-item.chan-item--private{box-shadow:inset -3px 0 0 var(--sky);}
+  .chan-private-badge{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; color:var(--sky); background:rgba(56,189,248,.14); border:1px solid rgba(56,189,248,.35); border-radius:999px; padding:1px 7px; white-space:nowrap; vertical-align:middle;}
+  .chan-emoji{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;}
+  .chan-mid{flex:1 1 0; min-width:0;}
+  .chan-name{font-size:14.5px; font-weight:800; color:#fff; overflow-wrap:break-word; word-break:break-word; white-space:normal; line-height:1.35; margin:0;}
+  .chan-badges{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:4px;}
+  .chan-badges .chan-type-badge{margin:0; padding:1px 7px; font-size:10.5px;}
+  .chan-info{font-size:11.5px; font-weight:700; color:var(--text-4); margin:4px 0 0; line-height:1.5;}
+  .chan-actions{flex:1 1 100%; display:flex; align-items:flex-start; gap:4px; border-top:1px solid var(--ink-700); padding-top:6px; margin-top:2px;}
+  .chan-icon-btn{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:44px; padding:4px 6px; border-radius:9px; background:transparent; border:1px solid transparent; color:var(--text-5); transition:transform .1s; flex-shrink:0;}
+  .chan-icon-btn:active{transform:scale(.92);}
+  .chan-icon-btn svg{width:15px; height:15px;}
+  .chan-icon-btn .cib-ic{display:flex;}
+  .chan-icon-btn .cib-lb{font-size:9.5px; font-weight:700; line-height:1.1; white-space:nowrap;}
+  .chan-icon-btn.cib-del{margin-inline-start:auto; color:#ff6b78;}
+  .chan-icon-btn.danger-confirm{flex-direction:row; width:auto; min-height:30px; padding:0 12px; background:var(--red); color:#fff; font-size:12px; font-weight:800; white-space:nowrap; margin-inline-start:auto;}
   .chan-editing{background:var(--ink-850); border:1px solid var(--red); border-radius:16px; padding:14px; margin-bottom:10px;}
   .cat-chan-url{font-size:12px; color:var(--text-5); direction:ltr; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;}
 
@@ -965,7 +975,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       chan_no_global_yet: "لا توجد قنوات عامة بعد", chan_no_global_yet_hint: " — لسه الأدمن ما ضافش قنوات",
       chan_my_channels: "قنواتي الخاصة", chan_global_channels: "القنوات العامة",
       chan_active: "مفعّلة", chan_paused: "موقوفة", chan_daily_target: " · هدف ", chan_per_day: "/يوم",
-      chan_edited_by_you: "(معدّلة عندك)",
+      chan_edited_by_you: "(معدّلة عندك)", chan_target_short: "هدف", chan_cars_in_campaign: "سيارة في الحملة", lbl_pin: "تثبيت", lbl_edit: "تعديل", lbl_pause: "إيقاف", lbl_resume: "تفعيل", lbl_delete: "حذف", lbl_global: "عامة",
       chan_unpin_title: "إلغاء تثبيت القناة", chan_pin_title: "تثبيت القناة في الأول",
       chan_confirm: "تأكيد", chan_cancel: "إلغاء", chan_save: "حفظ", chan_restore_default: "استرجاع الافتراضي",
       chan_private_edit_note: "التعديل ده هيفضل خاص بيك بس، ومش هيأثر على باقي العملاء.",
@@ -1190,7 +1200,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       chan_no_global_yet: "No global channels yet", chan_no_global_yet_hint: " — the admin hasn't added any yet",
       chan_my_channels: "My private channels", chan_global_channels: "Global channels",
       chan_active: "Active", chan_paused: "Paused", chan_daily_target: " · target ", chan_per_day: "/day",
-      chan_edited_by_you: "(edited by you)",
+      chan_edited_by_you: "(edited by you)", chan_target_short: "target", chan_cars_in_campaign: "car(s) in campaign", lbl_pin: "Pin", lbl_edit: "Edit", lbl_pause: "Pause", lbl_resume: "Enable", lbl_delete: "Delete", lbl_global: "Global",
       chan_unpin_title: "Unpin channel", chan_pin_title: "Pin channel to top",
       chan_confirm: "Confirm", chan_cancel: "Cancel", chan_save: "Save", chan_restore_default: "Restore default",
       chan_private_edit_note: "This edit stays private to you and won't affect other customers.",
@@ -1574,7 +1584,8 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
           totalPublishes: data.totalPublishes || 0,
           campaign: data.campaign || {},
           pinned: !!data.pinned,
-          listedForSale: !!data.listedForSale
+          listedForSale: !!data.listedForSale,
+          saleStatus: data.saleStatus === "sold" || data.saleStatus === "reserved" ? data.saleStatus : ""
         };
       });
       state.propertiesLoaded = true;
@@ -1633,7 +1644,8 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
           totalPublishes: data.totalPublishes || 0,
           campaign: data.campaign || {},
           pinned: !!data.pinned,
-          listedForSale: !!data.listedForSale
+          listedForSale: !!data.listedForSale,
+          saleStatus: data.saleStatus === "sold" || data.saleStatus === "reserved" ? data.saleStatus : ""
         };
       });
       state.carsLoaded = true;
@@ -2420,6 +2432,23 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
   }
 
   /* ---------------- queue logic ---------------- */
+  /* حالة البيع: متاحة (افتراضي) ← محجوزة ← اتباعت. المحجوزة/المباعة بتتوقف (زي زرار الإيقاف) وبتتشال من المعرض */
+  function saleStatusLabel(st){ return st === "sold" ? asT("اتباعت", "Sold") : (st === "reserved" ? asT("محجوزة", "Reserved") : asT("متاحة", "Available")); }
+  function nextSaleStatus(st){ return st === "" ? "reserved" : (st === "reserved" ? "sold" : ""); }
+  function saleBadgesHtml(item){
+    if(item.saleStatus){
+      var sold = item.saleStatus === "sold";
+      return '<span class="status-badge" style="' + (sold ? 'background:rgba(232,25,44,.15);color:#ff5a6a' : 'background:rgba(245,166,35,.15);color:#F5A623') + '">' + esc(saleStatusLabel(item.saleStatus)) + '</span>';
+    }
+    if(item.active && item.createdAt){
+      var ageD = Math.floor((Date.now() - item.createdAt) / 86400000);
+      if(ageD >= 30) return '<span class="status-badge" style="background:rgba(139,139,147,.18);color:#c9c9d1">' + esc(asT("عمر الإعلان " + ageD + " يوم — حدّثه", "Listed " + ageD + " days ago — refresh it")) + '</span>';
+    }
+    return "";
+  }
+  function saleBtnHtml(item, attr){
+    return '<button class="mgmt-btn" data-action="cycle-sale-status" ' + attr + '="' + esc(item.id) + '">' + esc(asT("الحالة: ", "Status: ") + saleStatusLabel(item.saleStatus || "")) + '</button>';
+  }
   function activeCars(){ return curItems().filter(function(c){ return c.active; }); }
 
   /**
@@ -3262,6 +3291,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
           (car.pinned ? '<span class="status-badge" style="background:rgba(245,166,35,.15);color:#F5A623;border-color:rgba(245,166,35,.3)">' + ICONS.pin.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("pinned_badge")) + '</span>' : '') +
           '<span class="prio-badge" style="' + prio.chip + '">' + priorityLabel(car.priority) + '</span>' +
           (car.active ? '<span class="status-badge active">' + esc(t("filter_active")) + '</span>' : '<span class="status-badge inactive">' + esc(t("filter_inactive")) + '</span>') +
+          saleBadgesHtml(car) +
           (car.listedForSale ? '<span class="status-badge" style="background:rgba(37,211,102,.15);color:#25D366;border-color:rgba(37,211,102,.3)">' + ICONS.tag.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("listed_for_sale_badge")) + '</span>' : '') +
         '</div>' +
         (car.notes ? '<p class="car-notes">' + ICONS.note.replace('viewBox','style="width:14px;height:14px;flex-shrink:0;margin-top:2px;color:#6c6c74" viewBox') + '<span>' + esc(car.notes) + '</span></p>' : '') +
@@ -3281,6 +3311,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         '<div class="mgmt-actions">' +
           '<button class="mgmt-btn" data-action="toggle-car-pin" data-car="' + car.id + '" style="' + (car.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '">' + ICONS.pin + (car.pinned ? ' ' + esc(t("unpin_btn")) : ' ' + esc(t("pin_btn"))) + '</button>' +
           '<button class="mgmt-btn" data-action="edit-car" data-car="' + car.id + '">' + ICONS.edit + ' ' + esc(t("edit_btn")) + '</button>' +
+          saleBtnHtml(car, "data-car") +
           '<button class="mgmt-btn" data-action="toggle-active" data-car="' + car.id + '">' + (car.active ? ICONS.pause + ' ' + esc(t("pause_btn")) : ICONS.play + ' ' + esc(t("activate_btn"))) + '</button>' +
           '<button class="mgmt-btn" data-action="toggle-car-marketplace" data-car="' + car.id + '" style="' + (car.listedForSale ? 'color:#25D366;border-color:rgba(37,211,102,.4)' : '') + '" title="' + esc(t("list_for_sale_title")) + '">' + ICONS.tag + (car.listedForSale ? ' ' + esc(t("unlist_btn")) : ' ' + esc(t("list_btn"))) + '</button>' +
           (isConfirm ?
@@ -3619,6 +3650,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         '<div class="mgmt-actions">' +
           '<button class="mgmt-btn" data-action="toggle-prop-pin" data-prop="' + p.id + '" style="' + (p.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '">' + ICONS.pin + (p.pinned ? ' ' + esc(t("unpin_btn")) : ' ' + esc(t("pin_btn"))) + '</button>' +
           '<button class="mgmt-btn" data-action="edit-prop" data-prop="' + p.id + '">' + ICONS.edit + ' ' + esc(t("edit_btn")) + '</button>' +
+          saleBtnHtml(p, "data-prop") +
           '<button class="mgmt-btn" data-action="toggle-prop-active" data-prop="' + p.id + '">' + (p.active ? ICONS.pause + ' ' + esc(t("pause_btn")) : ICONS.play + ' ' + esc(t("activate_btn"))) + '</button>' +
           '<button class="mgmt-btn" data-action="toggle-prop-marketplace" data-prop="' + p.id + '" style="' + (p.listedForSale ? 'color:#25D366;border-color:rgba(37,211,102,.4)' : '') + '" title="' + esc(t("list_for_sale_title_prop")) + '">' + ICONS.tag + (p.listedForSale ? ' ' + esc(t("unlist_btn")) : ' ' + esc(t("list_btn"))) + '</button>' +
           (isConfirm ?
@@ -3668,17 +3700,16 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     return '<div class="chan-item chan-item--private">' +
       '<div class="chan-emoji" style="background:' + p.bg + '">' + esc(p.emoji) + '</div>' +
       '<div class="chan-mid">' +
-        '<p class="chan-name">' + esc(p.label) + (p.pinned ? '<span class="chan-private-badge" style="color:#F5A623;background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.35)">' + ICONS.pin.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("pinned_badge")) + '</span>' : '') + '</p>' +
-        '<p class="chan-sub"><span class="chan-type-badge ' + (p.messaging?'messaging':'link') + '">' + (p.messaging ? esc(t("chan_msg_type")) : esc(t("chan_link_type"))) + '</span><span style="color:' + (p.active ? "#34d399" : "#8b8b93") + '">' + (p.active ? esc(t("chan_active")) : esc(t("chan_paused"))) + '</span></p>' +
-        (!p.messaging && p.url ? '<p class="cat-chan-url" style="margin-top:4px">' + esc(p.url) + '</p>' : '') +
+        '<p class="chan-name">' + esc(p.label) + '</p>' +
+        chanBadgesHtml(p, {priv:true}) + chanInfoHtml(p, 0) + chanUrlHtml(p) +
       '</div>' +
       '<div class="chan-actions">' +
-        '<button class="chan-icon-btn" data-action="toggle-propchan-pin" data-channel="' + p.id + '" style="' + (p.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '">' + ICONS.pin + '</button>' +
-        '<button class="chan-icon-btn" data-action="edit-propchan" data-channel="' + p.id + '">' + ICONS.edit + '</button>' +
-        '<button class="chan-icon-btn" data-action="toggle-propchan-active" data-channel="' + p.id + '">' + (p.active ? ICONS.pause : ICONS.play) + '</button>' +
+        '<button class="chan-icon-btn" data-action="toggle-propchan-pin" data-channel="' + p.id + '" style="' + (p.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '"><span class="cib-ic">' + ICONS.pin + '</span><span class="cib-lb">' + esc(t("lbl_pin")) + '</span></button>' +
+        '<button class="chan-icon-btn" data-action="edit-propchan" data-channel="' + p.id + '"><span class="cib-ic">' + ICONS.edit + '</span><span class="cib-lb">' + esc(t("lbl_edit")) + '</span></button>' +
+        '<button class="chan-icon-btn" data-action="toggle-propchan-active" data-channel="' + p.id + '"><span class="cib-ic">' + (p.active ? ICONS.pause : ICONS.play) + '</span><span class="cib-lb">' + esc(t(p.active ? "lbl_pause" : "lbl_resume")) + '</span></button>' +
         (isConfirm ?
           '<button class="chan-icon-btn danger-confirm" data-action="propchan-confirm-delete" data-channel="' + p.id + '">' + esc(t("chan_confirm")) + '</button>' :
-          '<button class="chan-icon-btn" data-action="propchan-ask-delete" data-channel="' + p.id + '">' + ICONS.trash + '</button>'
+          '<button class="chan-icon-btn cib-del" data-action="propchan-ask-delete" data-channel="' + p.id + '"><span class="cib-ic">' + ICONS.trash + '</span><span class="cib-lb">' + esc(t("lbl_delete")) + '</span></button>'
         ) +
       '</div>' +
     '</div>';
@@ -3711,16 +3742,15 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     return '<div class="chan-item">' +
       '<div class="chan-emoji" style="background:' + g.bg + '">' + esc(g.emoji) + '</div>' +
       '<div class="chan-mid">' +
-        '<p class="chan-name">' + esc(g.label) + (state.isAdmin ? ' <span style="color:var(--text-5);font-weight:700">' + countryLabel(effCountry(g)) + '</span>' : '') + '</p>' +
-        '<p class="chan-sub"><span class="chan-type-badge ' + (g.messaging?'messaging':'link') + '">' + (g.messaging ? esc(t("chan_msg_type")) : esc(t("chan_link_type"))) + '</span><span style="color:' + (g.active ? "#34d399" : "#8b8b93") + '">' + (g.active ? esc(t("chan_active")) : esc(t("chan_paused"))) + '</span></p>' +
-        (!g.messaging && g.url ? '<p class="cat-chan-url" style="margin-top:4px">' + esc(g.url) + '</p>' : '') +
+        '<p class="chan-name">' + esc(g.label) + '</p>' +
+        chanBadgesHtml(g, {priv:false,country:(state.isAdmin ? countryLabel(effCountry(g)) : '')}) + chanInfoHtml(g, 0) + chanUrlHtml(g) +
       '</div>' +
       (state.isAdmin ?
         '<div class="chan-actions">' +
-          '<button class="chan-icon-btn" data-action="toggle-propgchan-active" data-channel="' + g.id + '">' + (g.active ? ICONS.pause : ICONS.play) + '</button>' +
+          '<button class="chan-icon-btn" data-action="toggle-propgchan-active" data-channel="' + g.id + '"><span class="cib-ic">' + (g.active ? ICONS.pause : ICONS.play) + '</span><span class="cib-lb">' + esc(t(g.active ? "lbl_pause" : "lbl_resume")) + '</span></button>' +
           (isConfirm ?
             '<button class="chan-icon-btn danger-confirm" data-action="propgchan-confirm-delete" data-channel="' + g.id + '">' + esc(t("chan_confirm")) + '</button>' :
-            '<button class="chan-icon-btn" data-action="propgchan-ask-delete" data-channel="' + g.id + '">' + ICONS.trash + '</button>') +
+            '<button class="chan-icon-btn cib-del" data-action="propgchan-ask-delete" data-channel="' + g.id + '"><span class="cib-ic">' + ICONS.trash + '</span><span class="cib-lb">' + esc(t("lbl_delete")) + '</span></button>') +
         '</div>' : '') +
     '</div>';
   }
@@ -3751,13 +3781,12 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
 
   function screenPropChannels(){
     var globals = effectivePropertyChannels().filter(function(c){ return c.scope === "global"; });
-    var globalSection =
-      '<p class="section-label" style="font-size:13px;font-weight:800;color:var(--text-4);margin:0 0 10px">' + esc(t("chan_global_channels")) + '</p>' +
+    var globalSection = secFold('sec_pg', false, '<span>' + esc(t("chan_global_channels")) + '</span>', globals.length,
       (state.isAdmin ? chanFold('propgchan', 'chan_add_global_title', propGAddCard()) : '') +
       (globals.length === 0
         ? '<p style="text-align:center;color:#8a8a92;font-size:12.5px;padding:14px 0">' + esc(t("chan_no_global_yet")) + '</p>'
-        : '<div class="chan-list">' + globals.map(propGItem).join("") + '</div>');
-    var privHeader = '<p class="section-label" style="font-size:13px;font-weight:800;color:var(--sky);margin:18px 0 10px;display:flex;align-items:center;gap:6px">' + ICONS.lock.replace('viewBox','style="width:12px;height:12px" viewBox') + ' ' + esc(t("chan_my_channels")) + '</p>';
+        : '<div class="chan-list">' + globals.map(propGItem).join("") + '</div>'));
+    var privHeader = '';
     var addCard =
       '<div class="chan-add-card">' +
         '<p style="margin:0 0 10px;font-size:13px;font-weight:800;color:var(--text-3)">' + esc(t("prop_chan_add_title")) + '</p>' +
@@ -3777,7 +3806,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     var listHtml = state.propertyPlatforms.length === 0
       ? '<p style="text-align:center;color:#8a8a92;font-size:13px;padding:20px 0">' + esc(t("prop_chan_no_channels")) + '</p>'
       : '<div class="chan-list">' + pinnedFirst(state.propertyPlatforms).map(propChanItem).join("") + '</div>';
-    return globalSection + privHeader + chanFold('propchan', 'prop_chan_add_title', addCard) + listHtml;
+    return globalSection + secFold('sec_pp', true, '<span>' + ICONS.lock.replace('viewBox','style="width:12px;height:12px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("chan_my_channels")) + '</span>', state.propertyPlatforms ? state.propertyPlatforms.length : 0, chanFold('propchan', 'prop_chan_add_title', addCard) + listHtml);
   }
 
   function screenManageProperties(){
@@ -3988,6 +4017,29 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     return curItems().filter(function(c){ return c.campaign && !!c.campaign[pid]; }).map(function(c){ return c.name; });
   }
 
+  function chanBadgesHtml(c, opts){
+    opts = opts || {};
+    var h = '<span class="chan-type-badge ' + (c.messaging?'messaging':'link') + '">' + (c.messaging ? esc(t("chan_msg_type")) : esc(t("chan_link_type"))) + '</span>';
+    if(opts.priv) h += '<span class="chan-private-badge">' + ICONS.lock.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("chan_private_badge")) + '</span>';
+    if(c.pinned) h += '<span class="chan-private-badge" style="color:#F5A623;background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.35)">' + ICONS.pin.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("pinned_badge")) + '</span>';
+    if(opts.country) h += '<span class="chan-private-badge" style="color:var(--text-4);background:var(--ink-800);border-color:var(--ink-600)">' + esc(opts.country) + '</span>';
+    if(opts.edited) h += '<span class="chan-private-badge" style="color:var(--text-4);background:var(--ink-800);border-color:var(--ink-600)">' + esc(t("chan_edited_by_you")) + '</span>';
+    return '<div class="chan-badges">' + h + '</div>';
+  }
+  function chanInfoHtml(c, linked){
+    var parts = [ c.active ? t("chan_active") : t("chan_paused") ];
+    if(channelTarget(c) > 1) parts.push(t("chan_target_short") + " " + channelTarget(c) + t("chan_per_day"));
+    if(linked > 0) parts.push(linked + " " + t("chan_cars_in_campaign"));
+    return '<p class="chan-info">' + esc(parts.join(" • ")) + '</p>';
+  }
+  function chanUrlHtml(c){
+    return (!c.messaging && c.url) ? '<p class="cat-chan-url" style="margin-top:3px">' + esc(c.url) + '</p>' : '';
+  }
+  function secFold(key, priv, titleHtml, count, inner){
+    var open = state.chanFold[key] !== false;
+    return '<div class="chan-fold sec-fold' + (priv ? ' priv' : '') + (open ? ' open' : '') + '"><button class="chan-fold-head" data-action="toggle-sec-fold" data-value="' + key + '">' + titleHtml + '<span class="sec-count">' + count + '</span><span class="cf-title"></span><span class="cf-chev">▾</span></button><div class="chan-fold-body"><div class="chan-fold-in">' + inner + '</div></div></div>';
+  }
+
   function chanItem(p){
     if(state.editingChannelId === p.id) return chanEditForm(p);
     var isConfirm = state.confirmDeleteId === "chan:" + p.id;
@@ -3996,22 +4048,21 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     return '<div class="chan-item chan-item--private">' +
       '<div class="chan-emoji" style="background:' + p.bg + '">' + esc(p.emoji) + '</div>' +
       '<div class="chan-mid">' +
-        '<p class="chan-name">' + esc(p.label) + (p.pinned ? '<span class="chan-private-badge" style="color:#F5A623;background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.35)">' + ICONS.pin.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("pinned_badge")) + '</span>' : '') + '<span class="chan-private-badge">' + ICONS.lock.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("chan_private_badge")) + '</span></p>' +
-        '<p class="chan-sub"><span class="chan-type-badge ' + (p.messaging?'messaging':'link') + '">' + (p.messaging ? esc(t("chan_msg_type")) : esc(t("chan_link_type"))) + '</span><span style="color:' + (p.active ? "#34d399" : "#8b8b93") + '">' + (p.active ? esc(t("chan_active")) : esc(t("chan_paused"))) + '</span>' + (channelTarget(p) > 1 ? '<span style="color:var(--text-5)">' + esc(t("chan_daily_target")) + channelTarget(p) + esc(t("chan_per_day")) + '</span>' : '') + (linkedCount > 0 ? '<span style="color:#ff6b78">' + esc(t("chan_linked_campaign")) + linkedCount + esc(t("chan_car_word")) + '</span>' : '') + '</p>' +
-        (!p.messaging && p.url ? '<p class="cat-chan-url" style="margin-top:4px">' + esc(p.url) + '</p>' : '') +
+        '<p class="chan-name">' + esc(p.label) + '</p>' +
+        chanBadgesHtml(p, {priv:true}) + chanInfoHtml(p, linkedCount) + chanUrlHtml(p) +
         (isPromoteConfirm ? '<p style="font-size:11px;color:var(--sky);margin:6px 0 0;line-height:1.6">' + esc(t("chan_promote_note")) + '</p>' : '') +
       '</div>' +
       '<div class="chan-actions">' +
-        '<button class="chan-icon-btn" data-action="toggle-channel-pin" data-channel="' + p.id + '" title="' + (p.pinned ? esc(t("chan_unpin_title")) : esc(t("chan_pin_title"))) + '" style="' + (p.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '">' + ICONS.pin + '</button>' +
+        '<button class="chan-icon-btn" data-action="toggle-channel-pin" data-channel="' + p.id + '" title="' + (p.pinned ? esc(t("chan_unpin_title")) : esc(t("chan_pin_title"))) + '" style="' + (p.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '"><span class="cib-ic">' + ICONS.pin + '</span><span class="cib-lb">' + esc(t("lbl_pin")) + '</span></button>' +
         (state.isAdmin ? (isPromoteConfirm ?
           '<button class="chan-icon-btn danger-confirm" data-action="chan-confirm-promote" data-channel="' + p.id + '">' + esc(t("chan_confirm_promote")) + '</button>' :
-          '<button class="chan-icon-btn" data-action="chan-ask-promote" data-channel="' + p.id + '" title="' + esc(t("chan_promote_title")) + '">' + ICONS.globe + '</button>'
+          '<button class="chan-icon-btn" data-action="chan-ask-promote" data-channel="' + p.id + '" title="' + esc(t("chan_promote_title")) + '"><span class="cib-ic">' + ICONS.globe + '</span><span class="cib-lb">' + esc(t("lbl_global")) + '</span></button>'
         ) : '') +
-        '<button class="chan-icon-btn" data-action="edit-channel" data-channel="' + p.id + '">' + ICONS.edit + '</button>' +
-        '<button class="chan-icon-btn" data-action="toggle-channel-active" data-channel="' + p.id + '">' + (p.active ? ICONS.pause : ICONS.play) + '</button>' +
+        '<button class="chan-icon-btn" data-action="edit-channel" data-channel="' + p.id + '"><span class="cib-ic">' + ICONS.edit + '</span><span class="cib-lb">' + esc(t("lbl_edit")) + '</span></button>' +
+        '<button class="chan-icon-btn" data-action="toggle-channel-active" data-channel="' + p.id + '"><span class="cib-ic">' + (p.active ? ICONS.pause : ICONS.play) + '</span><span class="cib-lb">' + esc(t(p.active ? "lbl_pause" : "lbl_resume")) + '</span></button>' +
         (isConfirm ?
           '<button class="chan-icon-btn danger-confirm" data-action="chan-confirm-delete" data-channel="' + p.id + '">' + esc(t("chan_confirm")) + '</button>' :
-          '<button class="chan-icon-btn" data-action="chan-ask-delete" data-channel="' + p.id + '">' + ICONS.trash + '</button>'
+          '<button class="chan-icon-btn cib-del" data-action="chan-ask-delete" data-channel="' + p.id + '"><span class="cib-ic">' + ICONS.trash + '</span><span class="cib-lb">' + esc(t("lbl_delete")) + '</span></button>'
         ) +
       '</div>' +
     '</div>';
@@ -4108,17 +4159,16 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
     return '<div class="chan-item">' +
       '<div class="chan-emoji" style="background:' + g.bg + '">' + esc(g.emoji) + '</div>' +
       '<div class="chan-mid">' +
-        '<p class="chan-name">' + esc(g.label) + (state.isAdmin ? ' <span style="color:var(--text-5);font-weight:700">' + countryLabel(effCountry(g)) + '</span>' : '') + (g.pinned ? ' <span class="chan-private-badge" style="color:#F5A623;background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.35)">' + ICONS.pin.replace('viewBox','style="width:9px;height:9px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("pinned_badge")) + '</span>' : '') + (g.overridden ? ' <span style="color:var(--text-5);font-weight:700">' + esc(t("chan_edited_by_you")) + '</span>' : '') + '</p>' +
-        '<p class="chan-sub"><span class="chan-type-badge ' + (g.messaging?'messaging':'link') + '">' + (g.messaging ? esc(t("chan_msg_type")) : esc(t("chan_link_type"))) + '</span><span style="color:' + (g.active ? "#34d399" : "#8b8b93") + '">' + (g.active ? esc(t("chan_active")) : esc(t("chan_paused"))) + '</span>' + (channelTarget(g) > 1 ? '<span style="color:var(--text-5)">' + esc(t("chan_daily_target")) + channelTarget(g) + esc(t("chan_per_day")) + '</span>' : '') + '</p>' +
-        (!g.messaging && g.url ? '<p class="cat-chan-url" style="margin-top:4px">' + esc(g.url) + '</p>' : '') +
+        '<p class="chan-name">' + esc(g.label) + '</p>' +
+        chanBadgesHtml(g, {priv:false,country:(state.isAdmin ? countryLabel(effCountry(g)) : ''),edited:!!g.overridden}) + chanInfoHtml(g, 0) + chanUrlHtml(g) +
       '</div>' +
       '<div class="chan-actions">' +
-        '<button class="chan-icon-btn" data-action="toggle-gchan-pin" data-channel="' + g.id + '" title="' + (g.pinned ? esc(t("chan_unpin_title")) : esc(t("chan_pin_title"))) + '" style="' + (g.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '">' + ICONS.pin + '</button>' +
-        '<button class="chan-icon-btn" data-action="edit-gchan" data-channel="' + g.id + '">' + ICONS.edit + '</button>' +
-        (state.isAdmin ? '<button class="chan-icon-btn" data-action="toggle-gchan-active" data-channel="' + g.id + '">' + (g.active ? ICONS.pause : ICONS.play) + '</button>' : '') +
+        '<button class="chan-icon-btn" data-action="toggle-gchan-pin" data-channel="' + g.id + '" title="' + (g.pinned ? esc(t("chan_unpin_title")) : esc(t("chan_pin_title"))) + '" style="' + (g.pinned ? 'color:#F5A623;border-color:rgba(245,166,35,.4)' : '') + '"><span class="cib-ic">' + ICONS.pin + '</span><span class="cib-lb">' + esc(t("lbl_pin")) + '</span></button>' +
+        '<button class="chan-icon-btn" data-action="edit-gchan" data-channel="' + g.id + '"><span class="cib-ic">' + ICONS.edit + '</span><span class="cib-lb">' + esc(t("lbl_edit")) + '</span></button>' +
+        (state.isAdmin ? '<button class="chan-icon-btn" data-action="toggle-gchan-active" data-channel="' + g.id + '"><span class="cib-ic">' + (g.active ? ICONS.pause : ICONS.play) + '</span><span class="cib-lb">' + esc(t(g.active ? "lbl_pause" : "lbl_resume")) + '</span></button>' : '') +
         (state.isAdmin ? (isConfirm ?
           '<button class="chan-icon-btn danger-confirm" data-action="gchan-confirm-delete" data-channel="' + g.id + '">' + esc(t("chan_confirm")) + '</button>' :
-          '<button class="chan-icon-btn" data-action="gchan-ask-delete" data-channel="' + g.id + '">' + ICONS.trash + '</button>'
+          '<button class="chan-icon-btn cib-del" data-action="gchan-ask-delete" data-channel="' + g.id + '"><span class="cib-ic">' + ICONS.trash + '</span><span class="cib-lb">' + esc(t("lbl_delete")) + '</span></button>'
         ) : '') +
       '</div>' +
     '</div>';
@@ -4134,9 +4184,9 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       : '<div class="chan-list">' + pinnedFirst(effectiveChannels().filter(function(c){ return c.scope==="global"; })).map(gItem).join("") + '</div>';
 
     var globalSection =
-      '<p class="section-label" style="font-size:13px;font-weight:800;color:var(--text-4);margin:0 0 10px">' + esc(t("chan_global_channels")) + '</p>' +
-      (state.isAdmin ? chanFold('gchan', 'chan_add_global_title', gAddCard()) : '') +
-      globalListHtml;
+      secFold('sec_g', false, '<span>' + esc(t("chan_global_channels")) + '</span>', effectiveChannels().filter(function(c){ return c.scope==="global"; }).length,
+        (state.isAdmin ? chanFold('gchan', 'chan_add_global_title', gAddCard()) : '') +
+        globalListHtml);
 
     var addCard =
       '<div class="chan-add-card">' +
@@ -4161,9 +4211,8 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       ? '<p style="text-align:center;color:#8a8a92;font-size:13px;padding:20px 0">' + esc(t("chan_no_private_yet")) + '</p>'
       : '<div class="chan-list">' + pinnedFirst(state.platforms).map(chanItem).join("") + '</div>';
 
-    var privateSection =
-      '<p class="section-label" style="font-size:13px;font-weight:800;color:var(--sky);margin:18px 0 10px;display:flex;align-items:center;gap:6px">' + ICONS.lock.replace('viewBox','style="width:12px;height:12px" viewBox') + ' ' + esc(t("chan_my_channels")) + '</p>' +
-      chanFold('chan', 'chan_add_private_title', addCard) + listHtml;
+    var privateSection = secFold('sec_p', true, '<span>' + ICONS.lock.replace('viewBox','style="width:12px;height:12px;display:inline-block;vertical-align:-1px" viewBox') + ' ' + esc(t("chan_my_channels")) + '</span>', state.platforms.length,
+      chanFold('chan', 'chan_add_private_title', addCard) + listHtml);
 
     return topbar(t("topbar_channels_title"), t("topbar_channels_sub")) + '<div class="content">' + globalSection + privateSection + '</div>';
   }
@@ -5684,6 +5733,28 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
         }).catch(function(err){ console.error("marketplace sync error:", err); });
       }
       render();
+    } else if(action === "cycle-sale-status"){
+      var ssIsProp = el.hasAttribute("data-prop");
+      var ssId = el.getAttribute(ssIsProp ? "data-prop" : "data-car");
+      var ssItem = (ssIsProp ? state.properties : state.cars).filter(function(x){ return x.id === ssId; })[0];
+      if(!ssItem) return;
+      var ssNext = nextSaleStatus(ssItem.saleStatus || "");
+      var ssUpd = { saleStatus: ssNext };
+      if(ssNext){
+        ssUpd.active = false;
+        if(ssItem.listedForSale){
+          ssUpd.listedForSale = false;
+          deleteDoc(doc(db, ssIsProp ? "propertyMarketplace" : "marketplace", ssId)).catch(function(err){ console.error("sale-status unlist error:", err); });
+        }
+      } else {
+        ssUpd.active = true;
+      }
+      updateDoc(doc(db, "accounts", currentUser.uid, ssIsProp ? "properties" : "cars", ssId), ssUpd).then(function(){
+        showToast(asT("الحالة: ", "Status: ") + saleStatusLabel(ssNext));
+      }).catch(function(err){
+        console.error("cycle-sale-status error:", err);
+        showToast(state.lang==="en" ? "Update failed — check your connection" : "فشل التحديث — تحقق من الاتصال");
+      });
     } else if(action === "toggle-active"){
       var toggleId = el.getAttribute("data-car");
       var toggleCar = state.cars.find(function(c){ return c.id === toggleId; });
@@ -5807,6 +5878,11 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
           showToast(state.lang==="en" ? "Failed to unlist" : "فشل إلغاء العرض");
         });
       }
+    } else if(action === "toggle-sec-fold"){
+      var sfKey = el.getAttribute("data-value");
+      state.chanFold[sfKey] = (state.chanFold[sfKey] === false);
+      var sfBox = el.closest(".chan-fold");
+      if(sfBox) sfBox.classList.toggle("open", state.chanFold[sfKey] !== false);
     } else if(action === "toggle-chan-fold"){
       var cfKey = el.getAttribute("data-value");
       state.chanFold[cfKey] = !state.chanFold[cfKey];
