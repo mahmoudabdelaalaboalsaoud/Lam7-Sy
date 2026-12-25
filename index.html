@@ -5233,6 +5233,15 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
 
     document.getElementById("app").innerHTML = html;
 
+    /* بعد حفظ/إلغاء تعديل سيارة: الفورم بيتقفل والصفحة بتقصر فالسكرول كان بينزل لآخرها — نرجّعه لكارت السيارة */
+    if(state.focusSel){
+      var fcBtn = null;
+      try{ fcBtn = document.querySelector(state.focusSel); }catch(e){}
+      var fcCard = fcBtn && (fcBtn.closest(".mgmt-item, .chan-item") || fcBtn);
+      if(fcCard){ fcCard.scrollIntoView({ block:"center" }); state.scrollRestored = true; }
+      state.focusSel = null;
+    }
+
     /* بعد ما الأندرويد يقفل التطبيق في الخلفية ونرجعله: نرجع لنفس مكان السكرول في نفس التاب */
     if(!state.scrollRestored && window.scrollY < 5){
       state.scrollTries = (state.scrollTries || 0) + 1;
@@ -5644,6 +5653,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       state.editingId = carToEdit.id;
       render();
     } else if(action === "cancel-edit"){
+      state.focusSel = '[data-action="edit-car"][data-car="' + state.editingId + '"]';
       state.editingId = null;
       render();
     } else if(action === "toggle-edit-form-channel"){
@@ -5707,6 +5717,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
           newCampaign[p.id] = { target: n, done: existing ? Math.min(existing.done, n) : 0 };
         }
       });
+      state.focusSel = '[data-action="edit-car"][data-car="' + editId + '"]';
       state.editingId = null;
       updateDoc(doc(db, "accounts", currentUser.uid, "cars", editId), {
         name: newName,
@@ -6034,6 +6045,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
           console.error("job-edit error:", err);
           showToast(asT("فشل الحفظ — تأكد من تحديث القواعد", "Save failed — check the Firebase rules"));
         });
+        state.focusSel = '#job-' + jobEditId;
         jobEditId = null;
         state.showJobForm = false;
         jobDraft = { title:"", desc:"", contact:"", email:"", link:"", days:30, cats:[] };
@@ -6169,6 +6181,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       state.editingPropertyId = propToEdit.id;
       render();
     } else if(action === "cancel-prop-edit"){
+      state.focusSel = '[data-action="edit-prop"][data-prop="' + state.editingPropertyId + '"]';
       state.editingPropertyId = null;
       render();
     } else if(action === "set-prop-edit-priority"){
@@ -6214,6 +6227,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
           newPropCampaign[p.id] = { target: n, done: existing ? Math.min(existing.done, n) : 0 };
         }
       });
+      state.focusSel = '[data-action="edit-prop"][data-prop="' + state.editingPropertyId + '"]';
       state.editingPropertyId = null;
       updateDoc(doc(db, "accounts", currentUser.uid, "properties", peId), {
         name: peName,
@@ -6381,6 +6395,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       state.editingPropertyChannelId = pcId;
       render();
     } else if(action === "cancel-propchan-edit"){
+      state.focusSel = '[data-action="edit-propchan"][data-channel="' + state.editingPropertyChannelId + '"]';
       state.editingPropertyChannelId = null;
       render();
     } else if(action === "set-edit-propchan-type"){
@@ -6395,6 +6410,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var pceIntervalEl = document.getElementById("pce-interval-" + pceId);
       var pceLabel = pceLabelEl ? pceLabelEl.value.trim() : "";
       if(!pceLabel) return;
+      state.focusSel = '[data-action="edit-propchan"][data-channel="' + state.editingPropertyChannelId + '"]';
       state.editingPropertyChannelId = null;
       updateDoc(doc(db, "accounts", currentUser.uid, "propertyPlatforms", pceId), {
         label: pceLabel,
@@ -6467,6 +6483,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       state.editingChannelId = chanToEdit.id;
       render();
     } else if(action === "cancel-channel-edit"){
+      state.focusSel = '[data-action="edit-channel"][data-channel="' + state.editingChannelId + '"]';
       state.editingChannelId = null;
       render();
     } else if(action === "save-channel-edit"){
@@ -6494,6 +6511,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var chanIdx = state.platforms.findIndex(function(p){ return p.id === chanId; });
       var prevChanSnapshot = chanIdx > -1 ? Object.assign({}, state.platforms[chanIdx]) : null;
       if(chanIdx > -1) state.platforms[chanIdx] = Object.assign({}, state.platforms[chanIdx], newChanUpdate);
+      state.focusSel = '[data-action="edit-channel"][data-channel="' + state.editingChannelId + '"]';
       state.editingChannelId = null;
       render();
       updateDoc(doc(db, "accounts", currentUser.uid, "platforms", chanId), newChanUpdate).then(function(){
@@ -6630,6 +6648,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       state.editingGlobalChannelId = gToEdit.id;
       render();
     } else if(action === "cancel-gchan-edit"){
+      state.focusSel = '[data-action="edit-gchan"][data-channel="' + state.editingGlobalChannelId + '"]';
       state.editingGlobalChannelId = null;
       render();
     } else if(action === "save-gchan-edit"){
@@ -6646,6 +6665,7 @@ var ADMIN_EMAIL = "mahmoudabdelaalaboalsaoud@gmail.com";
       var geTarget = Math.max(1, parseInt(geTargetEl ? geTargetEl.value : globalChannelEditDraft.dailyTarget, 10) || 1);
       var geInterval = Math.max(0, parseInt(geIntervalEl ? geIntervalEl.value : globalChannelEditDraft.repostIntervalDays, 10) || 0);
       var geUpdate = { label: geLabel, emoji: geEmoji, url: geUrl, messaging: !!globalChannelEditDraft.messaging, dailyTarget: geTarget, repostIntervalDays: geInterval };
+      state.focusSel = '[data-action="edit-gchan"][data-channel="' + state.editingGlobalChannelId + '"]';
       state.editingGlobalChannelId = null;
       if(state.isAdmin){
         /* تحديث محلي فوري (optimistic) لقائمة القنوات العامة */
